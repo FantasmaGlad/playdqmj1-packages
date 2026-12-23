@@ -1,0 +1,50 @@
+<p align="center">
+  <img src="cover.png" width="240" alt="Jaquette de Dragon Quest Monsters: Joker">
+</p>
+
+<h1 align="center">playdqmj1-packages</h1>
+
+<p align="center">
+  <a href="../README.md">English</a> · <b>Français</b> · <a href="README.ja.md">日本語</a>
+</p>
+
+<p align="center">
+  Les dépôts signés APT, DNF, Zypper et pacman du client PlayDQMJ1.
+</p>
+
+<p align="center">
+  <a href="https://packages.dqmj1.wiki/fr/"><b>packages.dqmj1.wiki</b></a> ·
+  <a href="https://play.dqmj1.wiki/fr/"><b>Jouer</b></a> ·
+  <a href="https://security.dqmj1.wiki/fr/">Sécurité</a>
+</p>
+
+<p align="center">
+  <a href="https://codeberg.org/FantasmaGlad/playdqmj1-packages"><picture><source media="(prefers-color-scheme: dark)" srcset="icons/codeberg-white.svg"><img src="icons/codeberg.svg" width="16" height="16" valign="middle" alt="Codeberg"></picture></a>&nbsp;Copie de secours :&nbsp;<a href="https://codeberg.org/FantasmaGlad/playdqmj1-packages">codeberg.org/FantasmaGlad/playdqmj1-packages</a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/FantasmaGlad/playdqmj1-packages/actions/workflows/ci.yml"><img src="https://github.com/FantasmaGlad/playdqmj1-packages/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
+  <a href="../LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue" alt="Licence : MIT"></a>
+</p>
+
+## Contribuer
+
+Lisez d'abord le [guide de contribution](CONTRIBUTING.md) et le [code de conduite](CODE_OF_CONDUCT.md), en anglais.
+
+## Autres dépôts
+
+| Dépôt | Contenu |
+| :--- | :--- |
+| [playdqmj1-client](https://github.com/FantasmaGlad/playdqmj1-client) | Le client, pour ordinateur et navigateur |
+| [playdqmj1-web](https://github.com/FantasmaGlad/playdqmj1-web) | [play.dqmj1.wiki](https://play.dqmj1.wiki/fr/) |
+| [playdqmj1-server](https://github.com/FantasmaGlad/playdqmj1-server) | Serveur PvP et API publique |
+| [playdqmj1-core](https://github.com/FantasmaGlad/playdqmj1-core) | Formats, combats et protocole |
+| [playdqmj1-reverse](https://github.com/FantasmaGlad/playdqmj1-reverse) | Outils pour la ROM et vérification |
+| [playdqmj1-decomp](https://github.com/FantasmaGlad/playdqmj1-decomp) | [reverse.dqmj1.wiki](https://reverse.dqmj1.wiki/fr/) |
+| [playdqmj1-studio](https://github.com/FantasmaGlad/playdqmj1-studio) | [music.dqmj1.wiki](https://music.dqmj1.wiki/fr/) |
+| [playdqmj1-security](https://github.com/FantasmaGlad/playdqmj1-security) | Signalement des failles et clés des versions |
+| [playdqmj1-wiki](https://github.com/FantasmaGlad/playdqmj1-wiki) | [dqmj1.wiki](https://dqmj1.wiki/fr/) |
+
+## Licence
+
+MIT : [LICENSE](../LICENSE). Elle ne couvre ni la jaquette, ni le jeu Dragon Quest Monsters: Joker : tous les droits sur les deux, et sur la musique, appartiennent à ARMOR PROJECT, BIRD STUDIO, SQUARE ENIX et SUGIYAMA KOBO. PlayDQMJ1 est un projet de fans non officiel, sans lien avec SQUARE ENIX. Les logos appartiennent à leurs propriétaires.

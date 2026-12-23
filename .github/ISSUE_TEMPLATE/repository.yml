@@ -1,0 +1,24 @@
+name: Repository problem
+description: An installation, an update or the page of packages.dqmj1.wiki fails or is unclear. Never a vulnerability.
+labels: [bug]
+body:
+  - type: input
+    id: system
+    attributes:
+      label: System
+      description: Its name, its version and its architecture, for example Fedora 45 on ARM64.
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: Commands and output
+      description: What was typed, and everything that was printed after it.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What is wrong, and what was expected.
