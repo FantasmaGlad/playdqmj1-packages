@@ -6,31 +6,18 @@ if [ "$#" -lt 3 ]; then
   exit 2
 fi
 
-readonly REPOSITORY=FantasmaGlad/playdqmj1-client
 readonly PRIMARY=7AF3AFFCF7102D5D244F1D6F73F4573A6E278260
-readonly MOST_SUMS=65536
-readonly MOST_BYTES=67108864
 export LC_ALL=C
+unset CDPATH
 directory=$1
 tag=$2
 shift 2
 subjects=("$@")
+# shellcheck source=.github/scripts/release-names.sh
+. "$(dirname "${BASH_SOURCE[0]}")/release-names.sh"
 key=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)/release/playdqmj1-release-key.asc
 work=$(mktemp -d)
 trap 'rm -rf "${work:?}"' EXIT
-
-fail() {
-  echo "ERROR: $tag: $1" >&2
-  exit 1
-}
-
-check_names() {
-  local number='(0|[1-9][0-9]{0,4})' subject
-  [[ "$tag" =~ ^v$number\.$number\.$number$ ]] || fail "not a tag vX.Y.Z of numbers of one to five digits"
-  for subject in "${subjects[@]}"; do
-    [[ "$subject" =~ ^playdqmj1[A-Za-z0-9._-]*$ ]] || fail "$subject is not the name of a release file"
-  done
-}
 
 check_list() {
   local expected found large
@@ -47,17 +34,21 @@ check_signature() {
   gpg --homedir "$work" --batch --quiet --dearmor --output "$work/key.gpg" "$key"
   status=$(gpgv --homedir "$work" --status-fd 1 --keyring "$work/key.gpg" "$directory/SHA256SUMS.asc" "$directory/SHA256SUMS" 2> "$work/gpgv") \
     || fail "SHA256SUMS has no valid signature: $(tail -n 1 "$work/gpgv")"
-  grep -q '^\[GNUPG:\] GOODSIG ' <<< "$status" || fail "SHA256SUMS is signed by a key that is expired or revoked"
   grep -q "^\[GNUPG:\] VALIDSIG .* $PRIMARY\$" <<< "$status" || fail "SHA256SUMS is not signed by the release key"
+  awk -v primary="$PRIMARY" '$2 == "NEWSIG" { good = 0 } $2 == "GOODSIG" { good = 1 } $2 == "VALIDSIG" && good && $NF == primary { found = 1 } END { exit !found }' <<< "$status" \
+    || fail "SHA256SUMS is signed by a key that is expired or revoked"
 }
 
-check_sums() {
+list_sums() {
   local subject
   ! grep -qvE '^[0-9a-f]{64}  [A-Za-z0-9._-]+$' "$directory/SHA256SUMS" || fail "SHA256SUMS has a line that is not a checksum"
   for subject in "${subjects[@]}" "${subjects[@]/%/.sigstore.json}"; do
     awk -v name="$subject" '$2 == name { print; lines++ } END { exit lines != 1 }' "$directory/SHA256SUMS" >> "$work/sums" \
       || fail "SHA256SUMS does not list $subject once"
   done
+}
+
+check_sums() {
   (cd "$directory" && sha256sum --check --strict --quiet "$work/sums") || fail "a file does not match its checksum"
 }
 
@@ -70,9 +61,11 @@ check_origin() {
   done
 }
 
-check_names
+check_names "${subjects[@]}"
 check_list
 check_signature
+list_sums
 check_sums
 check_origin
+check_sums
 echo "$tag admitted: ${subjects[*]}"

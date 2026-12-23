@@ -1,27 +1,36 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { reasonToPublish } from "./decision.ts";
+import { type Request, reasonToPublish } from "./decision.ts";
 import { parsePolicy } from "./policy.ts";
 import { keptReleases, parseListed } from "./releases.ts";
-import { parseServed, type Served } from "./served.ts";
+import { parseLifetime, parseVersions } from "./served.ts";
 
 const [folder = ""] = process.argv.slice(2);
 const { EVENT: event = "", REQUESTED: requested = "" } = process.env;
 const read = (name: string): string => readFileSync(join(folder, name), "utf8");
 
-function served(): Served | undefined {
-  if (!existsSync(join(folder, "InRelease")) || !existsSync(join(folder, "Packages"))) return undefined;
+const warn = (message: string): void => console.error(`::warning title=Packages::${message}`);
+const absent = (name: string): boolean => existsSync(join(folder, `${name}.absent`));
+
+function served<Content>(name: string, parse: (text: string) => Content): Content | undefined {
+  if (!existsSync(join(folder, name))) return undefined;
   try {
-    return parseServed(read("InRelease"), read("Packages"));
+    return parse(read(name));
   } catch (error) {
-    console.error(`::warning title=Served index::${(error as Error).message}`);
+    warn((error as Error).message);
     return undefined;
   }
 }
 
+function servedIndex(): Request["served"] {
+  if (absent("InRelease") && absent("Packages")) return "none";
+  const versions = served("Packages", parseVersions);
+  return versions ? { versions, lifetime: served("InRelease", parseLifetime) } : "unreadable";
+}
+
 const now = Math.floor(Date.now() / 1000);
 const policy = parsePolicy(readFileSync(join(import.meta.dirname, "../../packages.json"), "utf8"));
-const releases = keptReleases(parseListed(read("releases")), policy);
-const reason = reasonToPublish({ event, requested, releases, served: served(), policy, now });
+const releases = keptReleases(parseListed(read("releases"), warn), policy);
+const reason = reasonToPublish({ event, requested, releases, served: servedIndex(), policy, now });
 console.error(reason === undefined ? "nothing to publish" : `to publish: ${reason}`);
 console.log(`publish=${reason !== undefined}\nnow=${now}\nreleases=${JSON.stringify(releases)}`);

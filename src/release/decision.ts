@@ -7,7 +7,7 @@ export type Request = {
   event: string;
   requested: string;
   releases: readonly [Release, ...Release[]];
-  served: Served | undefined;
+  served: Served | "none" | "unreadable";
   policy: Policy;
   now: number;
 };
@@ -18,8 +18,10 @@ function refuseReturn({ requested, releases: [newest], served, policy }: Request
   if (requested !== "" && requested !== `v${newest.version}`) {
     throw new Error(`${JSON.stringify(requested)} is asked for, v${newest.version} is the newest release to serve`);
   }
-  const ahead = served?.versions.find((version) => compareVersions(version, newest.version) > 0 && !policy.withdrawn.includes(version));
-  if (ahead && requested === "") {
+  if (requested !== "" || served === "none") return;
+  if (served === "unreadable") throw new Error(`the served versions cannot be read: name v${newest.version} by hand to publish all the same`);
+  const ahead = served.versions.find((version) => compareVersions(version, newest.version) > 0 && !policy.withdrawn.includes(version));
+  if (ahead) {
     throw new Error(`${ahead} is served and newer than ${newest.version}: name v${newest.version} by hand to go back to it`);
   }
 }
@@ -29,9 +31,12 @@ export function reasonToPublish(request: Request): string | undefined {
   const { event, requested, releases, served, policy, now } = request;
   if (requested !== "") return `${requested} was asked for by hand`;
   if (event === "push") return "the repository changed";
-  if (!served) return "no readable index is served";
+  if (served === "none" || served === "unreadable") return "no index is served";
   const wanted = releases.map(({ version }) => version).join(", ");
   if (served.versions.join(", ") !== wanted) return `${served.versions.join(", ")} served, ${wanted} wanted`;
-  const left = Math.floor((served.validUntil - now) / DAY);
+  if (!served.lifetime) return "the dates of the served index cannot be read";
+  const { signed, validUntil } = served.lifetime;
+  const left = Math.floor((validUntil - now) / DAY);
+  if (signed > now || validUntil > signed + policy.validDays * DAY) return "the served index is dated beyond its limits";
   return left < policy.renewDays ? `${left} days left before the end of the signed index` : undefined;
 }
