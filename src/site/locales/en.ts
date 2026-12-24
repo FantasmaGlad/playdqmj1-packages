@@ -7,8 +7,14 @@ export const EN: Locale = {
   missing: "This page does not exist.",
   share: { title: "PlayDQMJ1 packages", lines: ["Linux, macOS, Windows", "Installed once, updated by your system"] },
   title: "PlayDQMJ1 packages",
-  description: "Install PlayDQMJ1 with APT, DNF, Zypper, pacman, Portage or Homebrew. Your system then updates it with the rest.",
+  description:
+    "Install the PlayDQMJ1 viewer with APT, DNF, Zypper, pacman, Portage, Homebrew or Scoop, and keep it up to date. No battle can be played yet.",
   lead: "Install PlayDQMJ1 once. Your system then updates it with the rest.",
+  progress: [
+    "Works: opens your ROM, shows its models, plays its music, settings.",
+    "Not yet: battles, exploration, saves.",
+    "Planned: battles, the solo game, online matches, replays.",
+  ],
   version: { current: "Version", notes: "changes" },
   key: {
     file: "Signing key:",

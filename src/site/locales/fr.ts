@@ -7,8 +7,14 @@ export const FR: Locale = {
   missing: "Cette page n’existe pas.",
   share: { title: "Paquets de PlayDQMJ1", lines: ["Linux, macOS, Windows", "Installé une fois, mis à jour par votre système"] },
   title: "Paquets de PlayDQMJ1",
-  description: "Installez PlayDQMJ1 avec APT, DNF, Zypper, pacman, Portage ou Homebrew. Votre système le met ensuite à jour avec le reste.",
+  description:
+    "Installez la visionneuse PlayDQMJ1 avec APT, DNF, Zypper, pacman, Portage, Homebrew ou Scoop, et tenez-la à jour. Aucun combat n’est encore jouable.",
   lead: "Installez PlayDQMJ1 une fois. Votre système le met ensuite à jour avec le reste.",
+  progress: [
+    "Marche : ouvre votre ROM, montre ses modèles, joue sa musique, réglages.",
+    "Pas encore : combats, exploration, sauvegardes.",
+    "Prévu : combats, jeu en solo, matchs en ligne, replays.",
+  ],
   version: { current: "Version", notes: "changements" },
   key: {
     file: "Clé de signature :",

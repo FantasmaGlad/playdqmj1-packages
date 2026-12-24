@@ -35,6 +35,14 @@ test("the page shows, channel by channel, the commands of its package manager", 
   }
 });
 
+test("the page says what works, what does not and what is planned before the first command", () => {
+  for (const { locale, html } of PAGES) {
+    const before = html.slice(html.indexOf("<main>"), html.indexOf("<section "));
+    assert.deepEqual([...before.matchAll(/<li>([^<]+)<\/li>/g)].map(([, line]) => line), locale.progress, locale.lang);
+    for (const { tool } of CHANNELS) assert.ok(locale.description.includes(tool), `${locale.lang}: ${tool}`);
+  }
+});
+
 test("a channel is shown once the served version holds its file, and goes back only to a version that holds it", () => {
   const without = renderPage(DEFAULT_LOCALE, { ...FACTS, releases: [release("0.1.1", 1)] });
   assert.ok(!without.includes('id="scoop"') && without.includes('id="apt"'));

@@ -50,6 +50,9 @@ function intro(locale: Locale, { fingerprint, expires, releases: [newest] }: Fac
   return `<header>
 <h1>${escape(locale.title)}</h1>
 <p class="lead">${escape(locale.lead)}</p>
+<ul class="progress">
+${locale.progress.map((line) => `<li>${escape(line)}</li>`).join("\n")}
+</ul>
 <p>${escape(version.current)} ${newest.version}, ${dayOf(newest.published)} · <a href="${CLIENT}/releases/tag/v${newest.version}" lang="en" hreflang="en">${escape(version.notes)}</a></p>
 <p>${escape(key.file)} <a href="/playdqmj1.asc">playdqmj1.asc</a> · ${escape(key.fingerprint)} <code>${fingerprint}</code> · ${escape(key.expires)} ${expires}</p>
 <p>${escape(key.compare)}</p>

@@ -9,6 +9,7 @@ export type Locale = {
   title: string;
   description: string;
   lead: string;
+  progress: readonly [string, string, string];
   version: { current: string; notes: string };
   key: { file: string; fingerprint: string; expires: string; compare: string };
   steps: Record<Step, string>;
