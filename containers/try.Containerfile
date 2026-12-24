@@ -12,7 +12,7 @@ FROM docker.io/library/archlinux:base-20261220.0.641360@sha256:ff915a70e9b20e35d
 FROM ${SYSTEM} AS apt-online
 COPY authority.crt /usr/local/share/ca-certificates/trial.crt
 RUN printf 'Acquire::http::Timeout "20";\nAcquire::Retries "5";\n' > /etc/apt/apt.conf.d/90-retries \
-  && apt-get update && apt-get install --yes --no-install-recommends ca-certificates sudo wget && update-ca-certificates \
+  && apt-get update --error-on=any && apt-get install --yes --no-install-recommends ca-certificates sudo wget && update-ca-certificates \
   && echo 'debconf debconf/frontend select Noninteractive' | debconf-set-selections
 
 FROM apt-online AS apt
@@ -43,7 +43,8 @@ RUN zypper --non-interactive --no-gpg-checks install --no-recommends "$(ls -v /p
 FROM ${SYSTEM} AS pacman-online
 COPY authority.crt /etc/ca-certificates/trust-source/anchors/trial.crt
 RUN . /etc/os-release && day=${VERSION_ID%%.*} && year=${day%????} && rest=${day#????} \
-  && echo "Server = https://archive.archlinux.org/repos/$year/${rest%??}/${rest#??}/\$repo/os/\$arch" > /etc/pacman.d/mirrorlist \
+  && printf 'Server = https://%s/$repo/os/$arch\n' "archive.archlinux.org/repos/$year/${rest%??}/${rest#??}" geo.mirror.pkgbuild.com \
+    > /etc/pacman.d/mirrorlist \
   && update-ca-trust && pacman-key --init && pacman-key --populate archlinux && pacman --sync --refresh --noconfirm sudo
 
 FROM pacman-online AS pacman

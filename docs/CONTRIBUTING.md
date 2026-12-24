@@ -77,6 +77,8 @@ scripts/try/trial.sh admitted trial
 scripts/try/run.sh trial debian-13
 ```
 
+Each image is named by its digest and comes from the mirrors of `containers/registries.conf`, then from `docker.io`; `mirrors.sh` finds them all without `docker.io`. A command that meets an outage of a mirror, named in its output, is tried three times, then stops with the code 75. A refusal or a difference is never tried again.
+
 `trial.sh` creates its keys, an older version and one site for each case. `run.sh` installs, updates, changes the subkey, goes back, removes, then checks that nothing is left. It also requires the refusals of `scripts/try/refusals.txt`, each on its message. Zypper accepts a package without a signature under a signed index, whose digests cover it.
 
 | Variable | Effect |
