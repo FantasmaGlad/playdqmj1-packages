@@ -1,0 +1,28 @@
+apt altered-index InRelease' is not signed
+apt unsigned-index Release' is not signed
+apt altered-package Hash Sum mismatch
+apt missing-package Failed to fetch .*404
+apt stranger Missing key|NO_PUBKEY
+apt revoked signing key is revoked|REVKEYSIG
+apt expired InRelease is (expired|not valid)
+dnf altered-index Bad PGP signature|BAD signature|Bad GPG signature
+dnf unsigned-index signature is not available|repomd.xml.asc
+dnf altered-package checksum doesn't match
+dnf missing-package 404 for .*x86_64.rpm|404 for .*rpm
+dnf unsigned-package is not signed
+dnf stranger Signing key not found|repomd.xml GPG signature verification error
+dnf revoked Signature verification failed|wrong key|revoked
+zypper altered-index Signature verification failed for file 'repomd.xml'
+zypper unsigned-index File 'repomd.xml' .* is unsigned
+zypper altered-package Digest verification failed
+zypper missing-package rpm.*404|404.*rpm
+zypper unsigned-package installed
+zypper stranger signed with an unknown key
+zypper revoked Signature verification failed for file 'repomd.xml'
+pacman altered-index signature from .* is invalid
+pacman unsigned-index playdqmj1.db.sig.* 404
+pacman altered-package corrupted package \(checksum\)
+pacman missing-package zst' from .* 404
+pacman unsigned-package zst.sig' from .* 404
+pacman stranger is unknown
+pacman revoked signature from .* is invalid
