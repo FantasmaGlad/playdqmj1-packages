@@ -7,6 +7,7 @@ export type Locale = {
   missing: string;
   share: { title: string; lines: readonly string[] };
   title: string;
+  head: string;
   description: string;
   lead: string;
   progress: readonly [string, string, string];
@@ -17,9 +18,11 @@ export type Locale = {
   returns: Partial<Record<string, string>>;
   installers: { text: string; link: string };
   copy: readonly [string, string];
-  sites: string;
-  source: string;
-  mirror: string;
-  report: string;
-  rights: string;
+  footer: {
+    label: string;
+    rights: string;
+    game: { title: string; play: string; leaderboards: string; replays: string; status: string };
+    project: { title: string; about: string; source: string; copy: string; decompilation: string; music: string; packages: string; contribute: string; report: string };
+    languages: string;
+  };
 };
