@@ -29,13 +29,13 @@ if [ -f "$file" ]; then cp "$file" "$out" && printf 200; else : > "$out" && prin
 const date = (days: number): string => new Date(Date.now() + days * 86_400_000).toUTCString().replace("GMT", "UTC");
 const index = (days: number): string => `Date: ${date(days - 45)}\nValid-Until: ${date(days)}\n`;
 
-function decide(t: TestContext, files: Record<string, string>, env: Record<string, string> = {}) {
+function decide(t: TestContext, files: Record<string, string>, env: Record<string, string> = {}, ...parameters: string[]) {
   const work = mkdtempSync(join(tmpdir(), "decide-"));
   t.after(() => rmSync(work, { recursive: true, force: true }));
   mkdirSync(join(work, "served"));
   for (const [name, content] of Object.entries({ gh: GH, curl: CURL, absent: "404", ...files })) writeFileSync(join(work, name), content);
   for (const command of ["gh", "curl"]) chmodSync(join(work, command), 0o755);
-  const result = spawnSync("bash", [".github/scripts/decide.sh"], {
+  const result = spawnSync("bash", [".github/scripts/decide.sh", ...parameters], {
     env: { ...process.env, PATH: `${work}:${process.env["PATH"]}`, WORK: work, GITHUB_OUTPUT: join(work, "output"), EVENT: "schedule", REQUESTED: "", ...env },
     encoding: "utf8",
   });
@@ -61,6 +61,12 @@ test("a draft and a prerelease are never read", (t) => {
 
 test("a site without an index is a new one", (t) => {
   assert.match(decide(t, releases(release("v0.1.1"))).output, /^publish=true\n/);
+});
+
+test("a trial reads nothing from the site", (t) => {
+  const { output, stderr } = decide(t, { ...SERVED, ...AHEAD, "served/InRelease.down": "" }, {}, "--new-site");
+  assert.match(output, /^publish=true\n/);
+  assert.doesNotMatch(stderr, /warning/);
 });
 
 test("an index without readable dates is replaced, with a warning", (t) => {

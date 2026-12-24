@@ -11,7 +11,12 @@ trap 'rm -rf "${work:?}"' EXIT
 gh api --paginate "repos/$REPOSITORY/releases?per_page=100" \
   --jq '.[] | select((.draft or .prerelease) | not) | {tag: .tag_name, published: .published_at, files: [.assets[].name]}' > "$work/releases"
 
-for file in InRelease main/binary-amd64/Packages; do
+served=(InRelease main/binary-amd64/Packages)
+if [ "${1:-}" = --new-site ]; then
+  touch "$work/InRelease.absent" "$work/Packages.absent"
+  served=()
+fi
+for file in "${served[@]}"; do
   code=$(curl --silent --show-error --proto '=https' --retry 3 --max-time 30 --max-filesize "$MOST_BYTES" --write-out '%{http_code}' "$SUITE/$file" -o "$work/download") || code="no"
   case $code in
     200) mv "$work/download" "$work/${file##*/}" ;;

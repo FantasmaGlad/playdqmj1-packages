@@ -9,6 +9,7 @@ scripts/check-keys.sh
 scripts/check-keys-test.sh
 .github/scripts/admit-release-test.sh
 .github/scripts/mirror-test.sh
+scripts/sign/key-test.sh
 pnpm install --frozen-lockfile
 pnpm audit
 pnpm run typecheck
@@ -44,3 +45,41 @@ A file enters the repositories from a published release of playdqmj1-client only
 `.github/scripts/decide.sh` compares the served index with the published releases, among the hundred latest whose tag is `vX.Y.Z`. It publishes again when the versions differ, when the index is dated beyond its limits or close to its end, and when it cannot be read.
 
 An older version than the served one never comes back by itself: the newer one is withdrawn in `packages.json`, or the older one is named by hand. The same holds while the served versions cannot be read. An address that answers 404 is a site without an index yet.
+
+## Repositories
+
+`src/repository/build.ts` copies the admitted packages under names that hold their version, and writes `playdqmj1.sources` and `playdqmj1.repo`. `src/repository/index.ts` compares each package with the released one, then writes the indexes with the tools of `containers/tools.Containerfile`.
+
+| Format | Package | Index |
+| :--- | :--- | :--- |
+| APT | Bytes of the release | `Release` valid for `validDays`, signed in `InRelease` and `Release.gpg` |
+| RPM | Signed; the lead, the header and the content of the release | `repomd.xml`, signed beside it |
+| pacman | Bytes of the release, signed beside it | Databases of the newest version, signed beside them |
+
+## Signature
+
+`scripts/sign/` is the only code that runs beside the key. It reads the secret `PACKAGES_SIGNING_KEY`, which holds one signing subkey, and refuses it when the primary key comes with it, when it is not a part of the published key, or when the subkey is revoked or expired.
+
+Two subkeys are published together, one in use and one kept offline. A machine that knows the key accepts both.
+
+Every signature is dated from the release, or from the subkey when it is younger, and Ed25519 is deterministic: two builds give the same bytes, and a renewal changes the three release files of APT only.
+
+## Trials
+
+`src/channels/` holds the commands that a player types. The trials read them there. They need `podman`, and the network to build the images:
+
+```bash
+RELEASES=$(.github/scripts/decide.sh --new-site \
+  | sed -n 's/^releases=//p')
+export RELEASES
+.github/scripts/admit-versions.sh admitted
+scripts/try/trial.sh admitted trial
+scripts/try/run.sh trial debian-13
+```
+
+`trial.sh` creates its keys, an older version and one site for each case. `run.sh` installs, updates, changes the subkey, goes back, removes, then checks that nothing is left. It also requires the refusals of `scripts/try/refusals.txt`, each on its message. Zypper accepts a package without a signature under a signed index, whose digests cover it.
+
+| Variable | Effect |
+| :--- | :--- |
+| `ARCHITECTURE=aarch64` | Runs the system on the other architecture |
+| `ONLINE=1` | Takes the libraries from the distribution, installation only |

@@ -44,6 +44,68 @@ jobs:
       - run: pnpm run typecheck
       - run: pnpm run test
 
+  trial:
+    name: trial
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+      - name: Refuse a signing key that is not the expected one
+        run: scripts/sign/key-test.sh
+      - name: Admit the releases to serve
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          RELEASES=$(.github/scripts/decide.sh --new-site | sed -n 's/^releases=//p')
+          export RELEASES
+          .github/scripts/admit-versions.sh "$RUNNER_TEMP/admitted"
+      - name: Build and sign the repositories twice with keys made here
+        run: scripts/try/trial.sh "$RUNNER_TEMP/admitted" "$RUNNER_TEMP/trial"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: trial
+          path: ${{ runner.temp }}/trial
+          if-no-files-found: error
+          retention-days: 1
+
+  systems:
+    name: ${{ matrix.system }} (${{ matrix.architecture }})
+    needs: trial
+    runs-on: ${{ matrix.architecture == 'aarch64' && 'ubuntu-24.04-arm' || 'ubuntu-24.04' }}
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        architecture: [x86_64, aarch64]
+        system: [debian-12, debian-13, ubuntu-24.04, ubuntu-26.04, fedora-45, almalinux-10, leap-16, tumbleweed, arch]
+        exclude:
+          - architecture: aarch64
+            system: arch
+    env:
+      SYSTEM: ${{ matrix.system }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: trial
+          path: ${{ runner.temp }}/trial
+      - name: Install, update, go back, remove, and refuse what is not signed
+        run: scripts/try/run.sh "$RUNNER_TEMP/trial" "$SYSTEM"
+      - name: Take the libraries from the distribution
+        run: ONLINE=1 scripts/try/run.sh "$RUNNER_TEMP/trial" "$SYSTEM"
+
   workflow-lint:
     name: workflow-lint
     runs-on: ubuntu-24.04
@@ -117,7 +179,7 @@ jobs:
     name: ci result
     runs-on: ubuntu-24.04
     timeout-minutes: 5
-    needs: [verify, workflow-lint, codeql]
+    needs: [verify, trial, systems, workflow-lint, codeql]
     if: always()
     steps:
       - name: Require every job to succeed
@@ -126,6 +188,6 @@ jobs:
         run: |
           set -euo pipefail
           jq -e '
-            keys == ["codeql", "verify", "workflow-lint"] and
+            keys == ["codeql", "systems", "trial", "verify", "workflow-lint"] and
             all(.[]; .result == "success")
           ' <<< "$RESULTS"
