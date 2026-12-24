@@ -5,6 +5,9 @@
   "license": "MIT",
   "type": "module",
   "packageManager": "pnpm@12.30.1",
+  "config": {
+    "node_version": "24.22.3"
+  },
   "engines": {
     "node": ">=24.0.0"
   },

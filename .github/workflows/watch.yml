@@ -19,6 +19,7 @@ jobs:
     permissions:
       contents: read
     outputs:
+      node: ${{ steps.pins.outputs.node }}
       scoop: ${{ steps.site.outputs.scoop }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -26,9 +27,12 @@ jobs:
           persist-credentials: false
       - name: Check the keys and their remaining time
         run: scripts/check-keys.sh 60
+      - name: Read the pinned Node.js
+        id: pins
+        run: .github/scripts/read-pins.sh >> "$GITHUB_OUTPUT"
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: "24"
+          node-version: ${{ steps.pins.outputs.node }}
       - name: Compare what is served with the repository and the releases
         id: site
         env:
@@ -63,7 +67,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: "24"
+          node-version: ${{ needs.watch.outputs.node }}
       - name: Install, update and remove the client with the commands of the page
         shell: pwsh
         run: scripts/try/scoop.ps1 scoop
