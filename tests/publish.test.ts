@@ -64,7 +64,7 @@ test("the changed addresses are given to IndexNow with the key of the site, and 
   spawnSync("chmod", ["+x", join(work, "bin/curl")]);
   const announce = (input: string) => {
     const env = { ...process.env, PATH: `${join(work, "bin")}:${process.env["PATH"]}`, SENT: join(work, "sent") };
-    return spawnSync("bash", ["scripts/announce.sh"], { input, env, encoding: "utf8" });
+    return spawnSync("bash", ["scripts/announce.sh", "packages.dqmj1.wiki", "public"], { input, env, encoding: "utf8" });
   };
   assert.match(announce("\n").stdout, /no address changed/);
   assert.throws(() => readFileSync(join(work, "sent")));
@@ -72,6 +72,9 @@ test("the changed addresses are given to IndexNow with the key of the site, and 
   const { host, key, urlList } = JSON.parse(readFileSync(join(work, "sent"), "utf8"));
   assert.deepEqual([host, urlList], ["packages.dqmj1.wiki", ["https://packages.dqmj1.wiki/ja/"]]);
   assert.equal(readFileSync(`public/${key}.txt`, "utf8"), key);
+  const publication = readFileSync(".github/workflows/publish.yml", "utf8");
+  assert.ok(publication.includes(" scripts/announce.sh packages.dqmj1.wiki public <<< "));
+  assert.ok(publication.includes("(scripts/changed-addresses.sh pages/sitemap.xml https://packages.dqmj1.wiki/sitemap.xml)"));
 });
 
 test("only the addresses whose day changed are announced", (t) => {

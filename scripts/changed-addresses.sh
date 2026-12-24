@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 built=$1
-published=${2:-https://packages.dqmj1.wiki/sitemap.xml}
+published=$2
 
 addresses() {
   grep --only-matching --extended-regexp '<loc>[^<]+</loc>(<lastmod>[^<]+</lastmod>)?' | sort
