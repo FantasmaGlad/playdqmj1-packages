@@ -34,10 +34,13 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: .github/scripts/admit-release-test.sh
+      - name: Read the pinned Node.js
+        id: pins
+        run: .github/scripts/read-pins.sh >> "$GITHUB_OUTPUT"
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: "24"
+          node-version: ${{ steps.pins.outputs.node }}
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm audit
@@ -54,9 +57,12 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - name: Read the pinned Node.js
+        id: pins
+        run: .github/scripts/read-pins.sh >> "$GITHUB_OUTPUT"
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: "24"
+          node-version: ${{ steps.pins.outputs.node }}
       - name: Find each image without docker.io
         run: scripts/try/mirrors.sh
       - name: Refuse a signing key that is not the expected one
