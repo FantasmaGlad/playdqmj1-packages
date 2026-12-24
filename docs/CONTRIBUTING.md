@@ -60,9 +60,15 @@ An older version than the served one never comes back by itself: the newer one i
 
 `scripts/sign/` is the only code that runs beside the key. It reads the secret `PACKAGES_SIGNING_KEY`, which holds one signing subkey, and refuses it when the primary key comes with it, when it is not a part of the published key, or when the subkey is revoked or expired.
 
-Two subkeys are published together, one in use and one kept offline. A machine that knows the key accepts both.
+`public/playdqmj1.asc` holds the published key `A27F A0A4 DAA2 F603 4655 E4AA 0C99 988C 5166 3D2D`. Two subkeys are published together, one in use and one kept offline. A machine that knows the key accepts both.
 
 Every signature is dated from the release, or from the subkey when it is younger, and Ed25519 is deterministic: two builds give the same bytes, and a renewal changes the three release files of APT only.
+
+## Page
+
+`src/site/` writes one page per language from `src/channels/`, the published key and the served releases. A channel that needs a file, such as the Scoop manifest, is shown once the newest served version holds it. A page says the same thing in every language: a change of one carries the others.
+
+`pnpm run share` draws the images of `public/share/` from the texts of `src/site/locales/`. The files of `scripts/share/` are the same in each repository that has a site. Its font, under its own [license](../scripts/share/OFL.txt), holds the letters in use: `subset.py` adds one.
 
 ## Trials
 

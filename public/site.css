@@ -1,0 +1,53 @@
+*, *::before, *::after { box-sizing: border-box; }
+html { height: 100%; text-size-adjust: 100%; -webkit-text-size-adjust: 100%; }
+body {
+  min-height: 100%;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 1.25rem 1rem;
+  font: 16px / 1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+  color: #000;
+  background: #fff;
+}
+main { flex: 1; width: 100%; max-width: 72rem; }
+h1 { margin: 0 0 0.3em; font-size: 1.7rem; line-height: 1.15; letter-spacing: -0.01em; }
+h2 { margin: 1.6em 0 0.3em; font-size: 1rem; font-weight: 700; }
+h2 img { margin-right: 0.2em; vertical-align: -0.25rem; }
+h2 .arch { font-weight: 400; }
+p { margin: 0.3em 0; }
+.lead { margin: 0; }
+a { color: #000; text-underline-offset: 0.2em; overflow-wrap: anywhere; }
+a:hover { text-decoration-thickness: 2px; }
+a:focus-visible { outline: 2px solid #000; outline-offset: 2px; }
+code { font-family: ui-monospace, "SFMono-Regular", Menlo, monospace; overflow-wrap: anywhere; }
+pre { position: relative; width: fit-content; max-width: 100%; margin: 0; padding: 0 6.5em 0 0; font-size: 0.88em; line-height: 1.45; }
+pre code { white-space: pre-wrap; overflow-wrap: anywhere; }
+.copy {
+  position: absolute;
+  top: 0;
+  right: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #595959;
+  font: inherit;
+  font-size: 0.85em;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+.copy:hover, .copy:focus-visible { color: #000; }
+.copy:focus-visible { outline: 2px solid #000; outline-offset: 1px; }
+.steps { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 0.35em 1em; margin: 0.3em 0 0; }
+.steps > div { display: contents; }
+.steps dt { font-size: 0.88em; line-height: 1.45; }
+.steps dd { margin: 0; }
+section + p { margin-top: 1.6em; }
+footer { max-width: 72rem; margin-top: 1.8em; font-size: 0.85em; }
+footer [aria-current] { font-weight: 700; }
+.rights { color: #595959; }
+@media (max-width: 600px) {
+  pre { width: 100%; padding: 1.5em 0 0; }
+  .steps { grid-template-columns: minmax(0, 1fr); }
+}

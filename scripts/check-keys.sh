@@ -34,3 +34,5 @@ check_key() {
 }
 
 check_key .github/release/playdqmj1-release-key.asc 7AF3AFFCF7102D5D244F1D6F73F4573A6E278260
+check_key public/playdqmj1.asc A27FA0A4DAA2F6034655E4AA0C99988C51663D2D
+require_time_left security.txt "$(date --date="$(sed -n 's/^Expires: //p' "$root/public/.well-known/security.txt")" +%s)"

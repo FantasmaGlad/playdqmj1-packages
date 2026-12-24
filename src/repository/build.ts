@@ -19,7 +19,7 @@ for (const { version } of releases) {
     copyFileSync(join(admitted, version, released), target, constants.COPYFILE_EXCL);
   }
 }
-writeFileSync(join(tree, "releases.json"), `${JSON.stringify(releases.map(({ version, published }) => ({ version, published })))}\n`);
+writeFileSync(join(tree, "releases.json"), `${JSON.stringify(releases)}\n`);
 writeFileSync(join(tree, "playdqmj1.asc"), key);
 writeFileSync(join(tree, "playdqmj1.sources"), aptSources(key));
 writeFileSync(join(tree, "playdqmj1.repo"), rpmRepository);

@@ -1,0 +1,34 @@
+import type { Locale } from "./text.ts";
+
+export const EN: Locale = {
+  lang: "en",
+  territory: "en_US",
+  name: "English",
+  missing: "This page does not exist.",
+  share: { title: "PlayDQMJ1 packages", lines: ["Linux, macOS, Windows", "Installed once, updated by your system"] },
+  title: "PlayDQMJ1 packages",
+  description: "Install PlayDQMJ1 with APT, DNF, Zypper, pacman, Portage or Homebrew. Your system then updates it with the rest.",
+  lead: "Install PlayDQMJ1 once. Your system then updates it with the rest.",
+  version: { current: "Version", notes: "changes" },
+  key: {
+    file: "Signing key:",
+    fingerprint: "fingerprint",
+    expires: "expires",
+    compare: "DNF and Zypper show this fingerprint before the first installation. Accept the key only if it is the same.",
+  },
+  steps: { install: "Install", update: "Update", rollback: "Go back", remove: "Remove" },
+  notes: {
+    homebrew:
+      "The application carries no Apple signature: macOS refuses its first launch. Open it once, close the message, then choose Open Anyway in System Settings, Privacy & Security.",
+    portage: "The first command needs app-eselect/eselect-repository.",
+    scoop: "The settings stay in %APPDATA%\\PlayDQMJ1 after the removal.",
+  },
+  installers: { text: "Without a package manager:", link: "installers and archives of each version" },
+  copy: ["Copy", "Copied"],
+  sites: "Sites of the project",
+  source: "Source code",
+  mirror: "Backup copy on Codeberg",
+  report: "Report a vulnerability",
+  rights:
+    "Unofficial fan project, not affiliated with SQUARE ENIX. All rights to Dragon Quest Monsters: Joker and its music belong to ARMOR PROJECT, BIRD STUDIO, SQUARE ENIX and SUGIYAMA KOBO.",
+};
