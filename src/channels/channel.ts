@@ -9,6 +9,8 @@ export type Channel = {
   tool: string;
   systems: string;
   icon: string;
+  architectures?: string;
+  file?: string;
   steps: (context: Context) => Record<Exclude<Step, "rollback">, readonly string[]> & { rollback?: readonly string[] };
 };
 

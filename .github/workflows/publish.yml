@@ -1,0 +1,403 @@
+name: publish
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "11 */6 * * *"
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Newest tag to serve, vX.Y.Z, to publish it whatever is served"
+        required: false
+        type: string
+
+permissions: {}
+
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
+jobs:
+  decide:
+    name: decide
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    outputs:
+      publish: ${{ steps.decision.outputs.publish }}
+      renewal: ${{ steps.decision.outputs.renewal }}
+      now: ${{ steps.decision.outputs.now }}
+      releases: ${{ steps.decision.outputs.releases }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+      - name: Compare the served index with the published releases
+        id: decision
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event_name }}
+          REQUESTED: ${{ inputs.version }}
+        run: .github/scripts/decide.sh
+
+  admit:
+    name: admit
+    needs: decide
+    if: needs.decide.outputs.publish == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Download the releases and check their signature, checksums and origin
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASES: ${{ needs.decide.outputs.releases }}
+        run: .github/scripts/admit-versions.sh admitted
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: admitted
+          path: admitted
+          if-no-files-found: error
+          retention-days: 1
+
+  site:
+    name: site
+    needs: admit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    outputs:
+      changed: ${{ steps.addresses.outputs.changed }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: admitted
+          path: admitted
+      - name: Write the page in each language
+        run: node src/site/build.ts public/playdqmj1.asc admitted/releases.json pages
+      - name: List the addresses that change
+        id: addresses
+        run: |
+          set -euo pipefail
+          if ! changed=$(scripts/changed-addresses.sh pages/sitemap.xml); then
+            echo "::warning title=Nothing announced::the published sitemap cannot be read"
+            changed=
+          fi
+          printf 'changed<<ADDRESSES\n%s\nADDRESSES\n' "$changed" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: pages
+          path: pages
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 1
+
+  build:
+    name: build
+    needs: admit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: admitted
+          path: admitted
+      - name: Give each package its address
+        run: node src/repository/build.ts admitted public/playdqmj1.asc tree
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: tree
+          path: tree
+          if-no-files-found: error
+          retention-days: 1
+
+  sign-packages:
+    name: sign the packages
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment: packages
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/sign/
+            /public/playdqmj1.asc
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: tree
+          path: tree
+      - name: Sign the RPM packages
+        env:
+          PACKAGES_SIGNING_KEY: ${{ secrets.PACKAGES_SIGNING_KEY }}
+        run: scripts/sign/packages.sh public/playdqmj1.asc tree/releases.json tree/rpm
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: signed-packages
+          path: tree
+          if-no-files-found: error
+          retention-days: 1
+
+  index:
+    name: index
+    needs: [decide, sign-packages]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: admitted
+          path: admitted
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: signed-packages
+          path: tree
+      - name: Admit the releases again
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: .github/scripts/admit-versions.sh admitted
+      - name: Compare the packages with the releases and write the indexes twice
+        env:
+          NOW: ${{ needs.decide.outputs.now }}
+        run: |
+          set -euo pipefail
+          scripts/try/images.sh tools
+          mkdir -p a/longer/path
+          cp -r tree a/longer/path/again
+          node src/repository/index.ts admitted tree "$NOW"
+          node src/repository/index.ts admitted a/longer/path/again "$NOW"
+          diff -r tree a/longer/path/again
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: indexed
+          path: tree
+          if-no-files-found: error
+          retention-days: 1
+
+  sign-indexes:
+    name: sign the indexes
+    needs: [decide, index]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment: packages
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/sign/
+            /public/playdqmj1.asc
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: indexed
+          path: tree
+      - name: Sign the indexes and the pacman packages
+        env:
+          PACKAGES_SIGNING_KEY: ${{ secrets.PACKAGES_SIGNING_KEY }}
+          NOW: ${{ needs.decide.outputs.now }}
+        run: scripts/sign/indexes.sh public/playdqmj1.asc tree/releases.json tree "$NOW"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: signed
+          path: tree
+          if-no-files-found: error
+          retention-days: 1
+
+  assemble:
+    name: assemble
+    needs: [admit, site, sign-indexes]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: admitted
+          path: admitted
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: signed
+          path: tree
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: pages
+          path: pages
+      - name: Check every package and every signature, then join the pages
+        run: |
+          set -euo pipefail
+          node src/repository/compare.ts admitted tree
+          scripts/check-repositories.sh public/playdqmj1.asc tree 38
+          scripts/assemble.sh pages tree site
+          scripts/try/published.sh tree public/playdqmj1.asc trial
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: trial
+          path: trial
+          if-no-files-found: error
+          retention-days: 1
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: site
+          include-hidden-files: true
+          retention-days: 1
+
+  check:
+    name: check ${{ matrix.system }} (${{ matrix.architecture }})
+    needs: [decide, assemble]
+    runs-on: ${{ matrix.architecture == 'aarch64' && 'ubuntu-24.04-arm' || 'ubuntu-24.04' }}
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        architecture: [x86_64, aarch64]
+        system: [debian-12, debian-13, ubuntu-24.04, ubuntu-26.04, fedora-45, almalinux-10, leap-16, tumbleweed, arch]
+        exclude:
+          - architecture: aarch64
+            system: arch
+    env:
+      SYSTEM: ${{ matrix.system }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: trial
+          path: ${{ runner.temp }}/trial
+      - name: Install, go back, remove, and refuse what is altered
+        env:
+          RENEWAL: ${{ needs.decide.outputs.renewal }}
+        run: scripts/try/check-system.sh "$RUNNER_TEMP/trial" "$SYSTEM"
+
+  publish:
+    name: publish
+    needs: check
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      pages: write  # Create the Pages deployment.
+      id-token: write  # Prove the origin of the artifact to Pages.
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - id: pages
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+
+  verify:
+    name: verify
+    needs: publish
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: signed
+          path: tree
+      - name: Wait for the signed index, then read the whole site
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          scripts/wait-served.sh tree/debian/dists/stable/InRelease
+          for pause in 300 420 0; do
+            if scripts/check-published.sh 38; then
+              exit 0
+            fi
+            sleep "$pause"
+          done
+          exit 1
+
+  announce:
+    name: announce
+    needs: [site, verify]
+    if: needs.site.outputs.changed != ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Give the changed addresses to the search engines
+        env:
+          CHANGED: ${{ needs.site.outputs.changed }}
+        run: scripts/announce.sh <<< "$CHANGED"
+
+  prune:
+    name: prune
+    needs: publish
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      deployments: write  # Delete the records of superseded deployments.
+    steps:
+      - name: Keep the three latest deployments
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          gh api --paginate "repos/$GH_REPO/deployments?environment=github-pages&per_page=100" --jq '.[].id' \
+            | tail -n +4 \
+            | while read -r id; do
+                gh api -X POST "repos/$GH_REPO/deployments/$id/statuses" -f state=inactive > /dev/null
+                gh api -X DELETE "repos/$GH_REPO/deployments/$id"
+              done

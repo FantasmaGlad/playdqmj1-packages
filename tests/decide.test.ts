@@ -51,12 +51,12 @@ const AHEAD = { "served/Packages": "Version: 0.2.0-1\n" };
 test("the script says nothing is to publish when the served index is fresh", (t) => {
   const { status, output, stderr } = decide(t, SERVED);
   assert.equal(status, 0, stderr);
-  assert.match(output, /^publish=false\nnow=\d{10}\nreleases=\[\{"version":"0\.1\.1","published":1798053467,"files":\["playdqmj1_amd64\.deb",.+\]\}\]\n$/);
+  assert.match(output, /^publish=false\nrenewal=true\nnow=\d{10}\nreleases=\[\{"version":"0\.1\.1","published":1798053467,"files":\["playdqmj1_amd64\.deb",.+\]\}\]\n$/);
 });
 
 test("a draft and a prerelease are never read", (t) => {
   const list = releases(release("v0.3.0", { draft: true }), release("v0.2.0", { prerelease: true }), release("v0.1.1"));
-  assert.match(decide(t, { ...SERVED, ...list }).output, /^publish=false\nnow=\d+\nreleases=\[\{"version":"0\.1\.1",/);
+  assert.match(decide(t, { ...SERVED, ...list }).output, /^publish=false\nrenewal=true\nnow=\d+\nreleases=\[\{"version":"0\.1\.1",/);
 });
 
 test("a site without an index is a new one", (t) => {

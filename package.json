@@ -9,8 +9,9 @@
     "node": ">=24.0.0"
   },
   "scripts": {
-    "typecheck": "tsc --noEmit",
-    "test": "node --test tests/*.test.ts"
+    "typecheck": "tsc --noEmit && tsc --noEmit --project scripts/share",
+    "test": "node --test tests/*.test.ts scripts/share/*.test.ts",
+    "share": "node scripts/share/draw.ts src/site/share.ts public/share"
   },
   "devDependencies": {
     "@types/node": "^24.0.0",

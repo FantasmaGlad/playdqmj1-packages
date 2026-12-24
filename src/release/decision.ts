@@ -26,14 +26,22 @@ function refuseReturn({ requested, releases: [newest], served, policy }: Request
   }
 }
 
+const listed = (versions: readonly string[]): string => versions.join(", ");
+const wantedVersions = ({ releases }: Request): string => listed(releases.map(({ version }) => version));
+
+export function isRenewal(request: Request): boolean {
+  const { event, requested, served } = request;
+  return event !== "push" && requested === "" && typeof served === "object" && listed(served.versions) === wantedVersions(request);
+}
+
 export function reasonToPublish(request: Request): string | undefined {
   refuseReturn(request);
-  const { event, requested, releases, served, policy, now } = request;
+  const { event, requested, served, policy, now } = request;
   if (requested !== "") return `${requested} was asked for by hand`;
   if (event === "push") return "the repository changed";
   if (served === "none" || served === "unreadable") return "no index is served";
-  const wanted = releases.map(({ version }) => version).join(", ");
-  if (served.versions.join(", ") !== wanted) return `${served.versions.join(", ")} served, ${wanted} wanted`;
+  const wanted = wantedVersions(request);
+  if (listed(served.versions) !== wanted) return `${listed(served.versions)} served, ${wanted} wanted`;
   if (!served.lifetime) return "the dates of the served index cannot be read";
   const { signed, validUntil } = served.lifetime;
   const left = Math.floor((validUntil - now) / DAY);

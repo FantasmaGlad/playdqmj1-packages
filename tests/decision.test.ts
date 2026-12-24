@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { type Request, reasonToPublish } from "../src/release/decision.ts";
+import { isRenewal, type Request, reasonToPublish } from "../src/release/decision.ts";
 import type { Release } from "../src/release/releases.ts";
 import { parseLifetime, parseVersions } from "../src/release/served.ts";
 
@@ -8,16 +8,16 @@ const DAY = 86_400;
 const NOW = 1_800_000_000;
 const release = (version: string): Release => ({ version, published: NOW - DAY, files: [] });
 const served = (days: number, ...versions: string[]) => ({ versions, lifetime: { signed: NOW + (days - 45) * DAY, validUntil: NOW + days * DAY } });
-const reason = (change: Partial<Request>): string | undefined =>
-  reasonToPublish({
-    event: "schedule",
-    requested: "",
-    releases: [release("0.1.2"), release("0.1.1")],
-    served: served(44, "0.1.2", "0.1.1"),
-    policy: { keep: 3, withdrawn: [], validDays: 45, renewDays: 38 },
-    now: NOW,
-    ...change,
-  });
+const request = (change: Partial<Request>): Request => ({
+  event: "schedule",
+  requested: "",
+  releases: [release("0.1.2"), release("0.1.1")],
+  served: served(44, "0.1.2", "0.1.1"),
+  policy: { keep: 3, withdrawn: [], validDays: 45, renewDays: 38 },
+  now: NOW,
+  ...change,
+});
+const reason = (change: Partial<Request>): string | undefined => reasonToPublish(request(change));
 
 test("nothing is published while the served index is right and fresh", () => {
   assert.equal(reason({}), undefined);
@@ -41,6 +41,13 @@ test("an older version than the served one is published by name or by withdrawal
   assert.match(reason({ served: ahead, requested: "v0.1.2" }) ?? "", /asked for by hand/);
   const policy = { keep: 3, withdrawn: ["0.1.3"], validDays: 45, renewDays: 38 };
   assert.match(reason({ served: ahead, policy }) ?? "", /wanted/);
+});
+
+test("a renewal changes no version, no page and answers no request", () => {
+  assert.equal(isRenewal(request({ served: served(37, "0.1.2", "0.1.1") })), true);
+  for (const change of [{ event: "push" }, { requested: "v0.1.2" }, { served: served(37, "0.1.1") }, { served: "none" }, { served: "unreadable" }] as const) {
+    assert.equal(isRenewal(request(change)), false, JSON.stringify(change));
+  }
 });
 
 test("an index dated in the future or valid for too long is signed again", () => {

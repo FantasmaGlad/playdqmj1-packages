@@ -6,6 +6,7 @@ export const PACMAN: Channel = {
   tool: "pacman",
   systems: "Arch Linux",
   icon: "arch",
+  architectures: "x86_64",
   steps: (context) => ({
     install: [
       `curl -fsSL ${SITE}/playdqmj1.asc | sudo pacman-key --add -`,

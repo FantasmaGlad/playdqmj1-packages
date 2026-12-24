@@ -35,6 +35,7 @@ admit_older() {
 
 site() {
   "$root/scripts/try/site.sh" "$work/$2" "$work/keys/$3.asc" "$work/keys/$4.key" "$5" "$1"
+  cp "$work/keys/$3.asc" "$1/playdqmj1.asc"
 }
 
 require_released_content() {
@@ -49,6 +50,35 @@ require_released_content() {
     rm -r "$work/altered"
   done
   echo "a package that is not the released one is not indexed"
+}
+
+require_refusal() {
+  local output
+  if output=$("$root/scripts/check-repositories.sh" "$work/keys/trusted.asc" "$1" 30 2>&1) || [[ "$output" != *"$2"* ]]; then
+    echo "ERROR: the check does not answer '$2': $output" >&2
+    return 1
+  fi
+}
+
+require_checks() {
+  local file suffix altered=$work/altered
+  "$root/scripts/check-repositories.sh" "$work/keys/trusted.asc" "$trial/sites/new" 30
+  require_refusal "$trial/sites/expired" "less than 30 days"
+  require_refusal "$trial/sites/stranger" "not signed by the published key"
+  cp -r "$trial/sites/new" "$altered"
+  file=arch/x86_64/playdqmj1-$latest-1-x86_64.pkg.tar.zst
+  for suffix in "" .sig; do cp "$altered/${file/$latest/$OLDER}$suffix" "$altered/$file$suffix"; done
+  require_refusal "$altered" "FAILED $file is not the file of its index"
+  rm -r "$altered"
+  while read -r file; do
+    cp -r "$trial/sites/new" "$altered"
+    echo >> "$altered/$file"
+    require_refusal "$altered" "FAILED $file"
+    rm "$altered/$file"
+    require_refusal "$altered" "FAILED $file"
+    rm -r "$altered"
+  done < <(cd "$trial/sites/new" && find debian/pool rpm/aarch64 arch/x86_64 debian/dists -type f \( -name '*.deb' -o -name '*.rpm' -o -name '*.xml' -o -name '*primary.xml.gz' -o -name '*.zst' -o -name '*.db' -o -name '*.files' -o -name 'Packages*' -o -name 'Release' \) -print)
+  echo "the check of the served repositories refuses each altered or absent file"
 }
 
 unsigned_packages() {
@@ -96,6 +126,7 @@ admit_older
 create_sites
 require_quiet_renewal
 require_released_content
+require_checks
 cp "$trial"/sites/new/playdqmj1.* "$trial/sites/stranger/"
 cp -r "$trial/sites/new" "$trial/sites/revoked"
 cp "$trial"/sites/revoked-spare/playdqmj1.* "$trial/sites/revoked/"

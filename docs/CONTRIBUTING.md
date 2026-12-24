@@ -60,13 +60,51 @@ An older version than the served one never comes back by itself: the newer one i
 
 `scripts/sign/` is the only code that runs beside the key. It reads the secret `PACKAGES_SIGNING_KEY`, which holds one signing subkey, and refuses it when the primary key comes with it, when it is not a part of the published key, or when the subkey is revoked or expired.
 
-Two subkeys are published together, one in use and one kept offline. A machine that knows the key accepts both.
+`public/playdqmj1.asc` holds the published key `A27F A0A4 DAA2 F603 4655 E4AA 0C99 988C 5166 3D2D`. Two subkeys are published together, one in use and one kept offline. A machine that knows the key accepts both.
 
 Every signature is dated from the release, or from the subkey when it is younger, and Ed25519 is deterministic: two builds give the same bytes, and a renewal changes the three release files of APT only.
 
+## Page
+
+`src/site/` writes one page per language from `src/channels/`, the published key and the served releases. A channel that needs a file, such as the Scoop manifest, is shown once the newest served version holds it. A page says the same thing in every language: a change of one carries the others.
+
+`pnpm run share` draws the images of `public/share/` from the texts of `src/site/locales/`. The files of `scripts/share/` are the same in each repository that has a site. Its font, under its own [license](../scripts/share/OFL.txt), holds the letters in use: `subset.py` adds one.
+
+## Publication
+
+`publish.yml` runs on each push to `main`, every six hours and by hand, never on a pull request. It stops after `decide` when nothing changes.
+
+| Job | Work |
+| :--- | :--- |
+| `decide` | Compares the served index with the published releases |
+| `admit` | Downloads and admits the releases to serve |
+| `site`, `build` | Write the pages, give each package its address |
+| `sign-packages` | Signs the RPM packages |
+| `index` | Admits the releases again, compares the packages with them, writes the indexes twice |
+| `sign-indexes` | Signs the indexes and the pacman packages |
+| `assemble` | Checks every signature and digest, joins the pages, 800 MiB at most |
+| `check` | Runs the trials on the signed repositories |
+| `publish`, `verify` | Publish, wait for the signed index, read the whole site, again while an edge holds an older page |
+| `announce`, `prune` | Tell the search engines, keep three deployments |
+
+A run that fails before `publish` changes nothing. `verify` comes after it: its failure tells that what is served is wrong and takes nothing back. The schedule compares versions and dates only, so a failed push is started again by hand, with its own run. The same goes for a run that waits, which GitHub cancels when a newer one comes. A renewal, which changes the dates of the index and no version, begins 38 days before its end and goes on without the systems whose mirrors do not answer.
+
+A run by hand with a tag publishes it whatever is served. The first publication needs it as long as the address of the site does not answer.
+
+`scripts/check-published.sh` reads the served site: its pages and headers against the repository, its packages against the releases, its indexes against the published key. `watch.yml` runs it each Monday, requires 30 days before the end of the APT index and 60 before the end of a key, and installs the client with Scoop.
+
 ## Trials
 
-`src/channels/` holds the commands that a player types. The trials read them there. They need `podman`, and the network to build the images:
+`src/channels/` holds the commands of the page. What CI runs of them:
+
+| Channel | Where | What |
+| :--- | :--- | :--- |
+| APT, DNF, Zypper, pacman | `ci.yml`, `publish.yml` | Every command, as the page shows it |
+| Scoop | `watch.yml`, each Monday | The commands of the page, except the return to an older version |
+| Homebrew | `ci.yml` of `homebrew-playdqmj1` | Its own commands on a local tap: installation, update, removal |
+| Portage | `ci.yml` of `playdqmj1-overlay` | Its own commands on a local copy, without a question: installation, update, removal |
+
+The trials of the four repositories need `podman`, and the network to build the images:
 
 ```bash
 RELEASES=$(.github/scripts/decide.sh --new-site \

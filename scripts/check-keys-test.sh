@@ -10,6 +10,7 @@ trap 'gpgconf --kill all; rm -rf "${work:?}"' EXIT
 mkdir -m 0700 "$GNUPGHOME"
 echo no-auto-check-trustdb > "$GNUPGHOME/gpg.conf"
 mkdir -p "$work/copy/scripts" "$work/copy/.github/release"
+cp -r "$root/public" "$work/copy/"
 file=$work/copy/.github/release/playdqmj1-release-key.asc
 failures=0
 
@@ -37,7 +38,7 @@ says "a second key after the release key" "^refused, .*not the expected key, alo
 cp "$work/trial.asc" "$file"
 says "another key" "^refused, .*not the expected key, alone"
 expects "$trial"
-says "the expected key of the trial" ": (29|30) days left$"
+says "the expected key of the trial" "release-key.asc: (29|30) days left"
 sed 's/^:-----/-----/' "$GNUPGHOME/openpgp-revocs.d/$trial.rev" | gpg --batch --quiet --import 2> "$work/log"
 gpg --batch --armor --export trial > "$file"
 says "a revoked key" "^refused, .*revoked"

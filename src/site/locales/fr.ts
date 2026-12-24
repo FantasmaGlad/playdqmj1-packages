@@ -1,0 +1,34 @@
+import type { Locale } from "./text.ts";
+
+export const FR: Locale = {
+  lang: "fr",
+  territory: "fr_FR",
+  name: "Français",
+  missing: "Cette page n’existe pas.",
+  share: { title: "Paquets de PlayDQMJ1", lines: ["Linux, macOS, Windows", "Installé une fois, mis à jour par votre système"] },
+  title: "Paquets de PlayDQMJ1",
+  description: "Installez PlayDQMJ1 avec APT, DNF, Zypper, pacman, Portage ou Homebrew. Votre système le met ensuite à jour avec le reste.",
+  lead: "Installez PlayDQMJ1 une fois. Votre système le met ensuite à jour avec le reste.",
+  version: { current: "Version", notes: "changements" },
+  key: {
+    file: "Clé de signature :",
+    fingerprint: "empreinte",
+    expires: "expire le",
+    compare: "DNF et Zypper montrent cette empreinte avant la première installation. N’acceptez la clé que si elle est identique.",
+  },
+  steps: { install: "Installer", update: "Mettre à jour", rollback: "Revenir en arrière", remove: "Retirer" },
+  notes: {
+    homebrew:
+      "L’application n’est pas signée par Apple : macOS refuse le premier lancement de chaque version. Ouvrez-la une fois, fermez le message, puis choisissez « Ouvrir quand même » dans Réglages Système, Confidentialité et sécurité.",
+    portage: "La première commande demande app-eselect/eselect-repository.",
+    scoop: "Les réglages restent dans %APPDATA%\\PlayDQMJ1 après le retrait. Une version à laquelle vous êtes revenu reste telle quelle : retirez-la et réinstallez pour recevoir les mises à jour.",
+  },
+  installers: { text: "Sans gestionnaire de paquets :", link: "installateurs et archives de chaque version" },
+  copy: ["Copier", "Copié"],
+  sites: "Sites du projet",
+  source: "Code source",
+  mirror: "Copie de secours sur Codeberg",
+  report: "Signaler une faille",
+  rights:
+    "Projet de fans non officiel, sans lien avec SQUARE ENIX. Tous les droits sur Dragon Quest Monsters: Joker et sa musique appartiennent à ARMOR PROJECT, BIRD STUDIO, SQUARE ENIX et SUGIYAMA KOBO.",
+};

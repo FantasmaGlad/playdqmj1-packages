@@ -1,2 +1,9 @@
 export const SITE = "https://packages.dqmj1.wiki";
 export const CLIENT = "https://github.com/FantasmaGlad/playdqmj1-client";
+export const REPOSITORY = "https://github.com/FantasmaGlad/playdqmj1-packages";
+export const COPY = "https://codeberg.org/FantasmaGlad/playdqmj1-packages";
+export const HOME = "https://dqmj1.wiki";
+export const GAME = "https://play.dqmj1.wiki";
+export const ROM_MAP = "https://reverse.dqmj1.wiki";
+export const MUSIC = "https://music.dqmj1.wiki";
+export const SECURITY = "https://security.dqmj1.wiki";

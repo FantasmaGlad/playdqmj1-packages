@@ -27,6 +27,20 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue" alt="License: MIT"></a>
 </p>
 
+## Install
+
+| Package manager | Architectures |
+| :--- | :--- |
+| <img src="docs/icons/debian.svg" width="20" height="20" valign="middle" alt="Debian">&nbsp;**[APT](https://packages.dqmj1.wiki/#apt)** (Debian 12+, Ubuntu 24.04+) | x86_64, ARM64 |
+| <img src="docs/icons/fedora.svg" width="20" height="20" valign="middle" alt="Fedora">&nbsp;**[DNF](https://packages.dqmj1.wiki/#dnf)** (Fedora 45+, RHEL 10, AlmaLinux 10) | x86_64, ARM64 |
+| <img src="docs/icons/opensuse.svg" width="20" height="20" valign="middle" alt="openSUSE">&nbsp;**[Zypper](https://packages.dqmj1.wiki/#zypper)** (openSUSE Leap 16, Tumbleweed) | x86_64, ARM64 |
+| <img src="docs/icons/arch.svg" width="20" height="20" valign="middle" alt="Arch Linux">&nbsp;**[pacman](https://packages.dqmj1.wiki/#pacman)** (Arch Linux) | x86_64 |
+| <img src="docs/icons/gentoo.svg" width="20" height="20" valign="middle" alt="Gentoo">&nbsp;**[Portage](https://packages.dqmj1.wiki/#portage)** (Gentoo) | x86_64, ARM64 |
+| <img src="docs/icons/homebrew.svg" width="20" height="20" valign="middle" alt="Homebrew">&nbsp;**[Homebrew](https://packages.dqmj1.wiki/#homebrew)** (macOS 14.2+) | x86_64, ARM64 |
+| <img src="docs/icons/windows.svg" width="20" height="20" valign="middle" alt="Windows">&nbsp;**[Scoop](https://packages.dqmj1.wiki/#scoop)** (Windows 10+) | x86_64, ARM64 |
+
+[packages.dqmj1.wiki](https://packages.dqmj1.wiki) gives the commands to install, update, go back and remove, and the fingerprint of the signing key.
+
 ## Contributing
 
 Read the [contributing guide](docs/CONTRIBUTING.md) and the [code of conduct](docs/CODE_OF_CONDUCT.md) first.

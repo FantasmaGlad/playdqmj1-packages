@@ -1,6 +1,6 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { type Request, reasonToPublish } from "./decision.ts";
+import { isRenewal, type Request, reasonToPublish } from "./decision.ts";
 import { parsePolicy } from "./policy.ts";
 import { keptReleases, parseListed } from "./releases.ts";
 import { parseLifetime, parseVersions } from "./served.ts";
@@ -31,6 +31,7 @@ function servedIndex(): Request["served"] {
 const now = Math.floor(Date.now() / 1000);
 const policy = parsePolicy(readFileSync(join(import.meta.dirname, "../../packages.json"), "utf8"));
 const releases = keptReleases(parseListed(read("releases"), warn), policy);
-const reason = reasonToPublish({ event, requested, releases, served: servedIndex(), policy, now });
+const request: Request = { event, requested, releases, served: servedIndex(), policy, now };
+const reason = reasonToPublish(request);
 console.error(reason === undefined ? "nothing to publish" : `to publish: ${reason}`);
-console.log(`publish=${reason !== undefined}\nnow=${now}\nreleases=${JSON.stringify(releases)}`);
+console.log(`publish=${reason !== undefined}\nrenewal=${isRenewal(request)}\nnow=${now}\nreleases=${JSON.stringify(releases)}`);
