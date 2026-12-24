@@ -29,6 +29,8 @@ test("the page shows, channel by channel, the commands of its package manager", 
       assert.deepEqual(shown.map(([, step = "", commands = ""]) => [plain(step), plain(commands)]), expected, `${locale.lang} ${channel.id}`);
       const note = locale.notes[channel.id];
       if (note) assert.ok(plain(sections[at] ?? "").includes(`<p>${note}</p>`), `${locale.lang} ${channel.id}`);
+      const back = locale.returns[channel.id];
+      if (back) assert.equal(plain(sections[at] ?? "").includes(`<p>${back}</p>`), steps.rollback !== undefined, `${locale.lang} ${channel.id}`);
     }
   }
 });
@@ -39,6 +41,7 @@ test("a channel is shown once the served version holds its file, and goes back o
   assert.ok(!without.includes(`<dt>${DEFAULT_LOCALE.steps.rollback}</dt>`));
   const first = renderPage(DEFAULT_LOCALE, { ...FACTS, releases: [release("0.1.2", 2, "playdqmj1.json"), release("0.1.1", 1)] });
   assert.ok(first.includes('id="scoop"') && !first.includes("releases/download/v0.1.1/"));
+  assert.ok(!first.includes(DEFAULT_LOCALE.returns["scoop"] ?? ""));
   assert.ok(first.includes("sudo apt install playdqmj1=0.1.1-1"));
 });
 

@@ -13,6 +13,7 @@ export type Locale = {
   key: { file: string; fingerprint: string; expires: string; compare: string };
   steps: Record<Step, string>;
   notes: Partial<Record<string, string>>;
+  returns: Partial<Record<string, string>>;
   installers: { text: string; link: string };
   copy: readonly [string, string];
   sites: string;

@@ -62,9 +62,9 @@ function section(channel: Channel, locale: Locale, { fingerprint, releases }: Fa
     const commands = steps[step];
     return commands ? [`<div><dt>${escape(locale.steps[step])}</dt><dd><pre><code>${escape(commands.join("\n"))}</code></pre></dd></div>`] : [];
   });
-  const note = locale.notes[channel.id];
+  const notes = [locale.notes[channel.id], steps.rollback && locale.returns[channel.id]].filter((note) => note !== undefined);
   return `<section id="${channel.id}">
-<h2><img src="/icons/${channel.icon}.svg" width="20" height="20" alt=""> ${escape(channel.systems)} (${channel.tool}) <span class="arch">· ${architecturesOf(channel)}</span></h2>${note ? `\n<p>${escape(note)}</p>` : ""}
+<h2><img src="/icons/${channel.icon}.svg" width="20" height="20" alt=""> ${escape(channel.systems)} (${channel.tool}) <span class="arch">· ${architecturesOf(channel)}</span></h2>${notes.map((note) => `\n<p>${escape(note)}</p>`).join("")}
 <dl class="steps">
 ${rows.join("\n")}
 </dl>
