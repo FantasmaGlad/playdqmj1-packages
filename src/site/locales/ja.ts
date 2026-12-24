@@ -7,8 +7,14 @@ export const JA: Locale = {
   missing: "このページは存在しません。",
   share: { title: "PlayDQMJ1 パッケージ", lines: ["Linux、macOS、Windows", "アップデートはシステムにおまかせ"] },
   title: "PlayDQMJ1 パッケージ",
-  description: "APT、DNF、Zypper、pacman、Portage、Homebrew で PlayDQMJ1 をインストールできます。その後の更新は、お使いのシステムがほかのソフトとまとめて行います。",
+  description:
+    "APT、DNF、Zypper、pacman、Portage、Homebrew、Scoop で PlayDQMJ1 のビューアをインストールし、更新できます。バトルはまだ遊べません。",
   lead: "PlayDQMJ1 を一度インストールすれば、その後の更新はお使いのシステムがほかのソフトとまとめて行います。",
+  progress: [
+    "動作：お持ちの ROM の読み込み、モデル表示、音楽再生、設定。",
+    "未対応：戦闘、探索、セーブ。",
+    "予定：戦闘、一人用のゲーム、オンライン対戦、リプレイ。",
+  ],
   version: { current: "バージョン", notes: "変更点" },
   key: {
     file: "署名鍵：",

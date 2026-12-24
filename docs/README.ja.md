@@ -13,8 +13,14 @@
 </p>
 
 <p align="center">
+  動作：お持ちの ROM の読み込み、モデル表示、音楽再生、設定。<br>
+  未対応：戦闘、探索、セーブ。<br>
+  予定：戦闘、一人用のゲーム、オンライン対戦、リプレイ。
+</p>
+
+<p align="center">
   <a href="https://packages.dqmj1.wiki/ja/"><b>packages.dqmj1.wiki</b></a> ·
-  <a href="https://play.dqmj1.wiki/ja/"><b>遊ぶ</b></a> ·
+  <a href="https://play.dqmj1.wiki/ja/"><b>ビューアを開く</b></a> ·
   <a href="https://security.dqmj1.wiki/ja/">セキュリティ</a>
 </p>
 

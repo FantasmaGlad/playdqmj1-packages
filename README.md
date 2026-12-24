@@ -13,8 +13,14 @@
 </p>
 
 <p align="center">
+  Works: opens your ROM, shows its models, plays its music, settings.<br>
+  Not yet: battles, exploration, saves.<br>
+  Planned: battles, the solo game, online matches, replays.
+</p>
+
+<p align="center">
   <a href="https://packages.dqmj1.wiki"><b>packages.dqmj1.wiki</b></a> ·
-  <a href="https://play.dqmj1.wiki"><b>Play</b></a> ·
+  <a href="https://play.dqmj1.wiki"><b>Open the viewer</b></a> ·
   <a href="docs/SECURITY.md">Security</a>
 </p>
 
