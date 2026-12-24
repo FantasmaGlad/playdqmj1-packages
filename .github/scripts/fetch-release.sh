@@ -6,20 +6,24 @@ if [ "$#" -lt 3 ]; then
   exit 2
 fi
 
-readonly REPOSITORY=FantasmaGlad/playdqmj1-client
 directory=$1
 tag=$2
 shift 2
+# shellcheck source=.github/scripts/release-names.sh
+. "$(dirname "${BASH_SOURCE[0]}")/release-names.sh"
+check_names "$@"
 
-state=$(gh release view "$tag" --repo "$REPOSITORY" --json isDraft,isPrerelease --jq 'if .isDraft then "a draft" elif .isPrerelease then "a prerelease" else "published" end')
-if [ "$state" != published ]; then
-  echo "ERROR: $tag is $state" >&2
-  exit 1
+names=(SHA256SUMS SHA256SUMS.asc "$@" "${@/%/.sigstore.json}")
+release=$(gh release view "$tag" --repo "$REPOSITORY" --json assets,isDraft,isPrerelease)
+if [ "$(jq '.isDraft or .isPrerelease' <<< "$release")" != false ]; then
+  fail "a draft or a prerelease"
 fi
-
-patterns=(--pattern SHA256SUMS --pattern SHA256SUMS.asc)
-for file in "$@"; do
-  patterns+=(--pattern "$file" --pattern "$file.sigstore.json")
+patterns=()
+for name in "${names[@]}"; do
+  size=$(jq --arg name "$name" '.assets[] | select(.name == $name) | .size' <<< "$release")
+  [[ "$size" =~ ^[0-9]+$ ]] || fail "the release has no $name"
+  [ "$size" -le "$MOST_BYTES" ] || fail "too large: $name"
+  patterns+=(--pattern "$name")
 done
 mkdir -p "$(dirname "$directory")"
 mkdir "$directory"

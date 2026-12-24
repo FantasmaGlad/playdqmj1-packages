@@ -1,16 +1,20 @@
 import { admittedFiles } from "./files.ts";
 import type { Policy } from "./policy.ts";
-import { newestFirst, versionOfTag } from "./versions.ts";
+import { isTag, newestFirst, versionOfTag } from "./versions.ts";
 
 export type Release = { version: string; published: number; files: readonly string[] };
 export type Listed = { tag: string; published: string; files: readonly string[] };
 
 const MOST_RELEASES = 100;
 
-export function parseListed(lines: string): Listed[] {
+export function parseListed(lines: string, warn: (message: string) => void): Listed[] {
   const listed = lines.split("\n").filter((line) => line !== "").map((line) => JSON.parse(line) as Listed);
-  if (listed.length > MOST_RELEASES) throw new Error(`${listed.length} releases are published, ${MOST_RELEASES} at most are read`);
-  return listed;
+  if (listed.length > MOST_RELEASES) warn(`${listed.length} releases are published, the ${MOST_RELEASES} latest are read`);
+  return listed.slice(0, MOST_RELEASES).filter(({ tag }) => {
+    if (isTag(tag)) return true;
+    warn(`the release ${JSON.stringify(tag)} is not vX.Y.Z and is left out`);
+    return false;
+  });
 }
 
 function release({ tag, published, files }: Listed): Release {

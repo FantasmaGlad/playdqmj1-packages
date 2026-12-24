@@ -5,6 +5,8 @@ export function parseVersion(text: string): string {
   return text;
 }
 
+export const isTag = (tag: string): boolean => tag.startsWith("v") && VERSION.test(tag.slice(1));
+
 export function versionOfTag(tag: string): string {
   if (!tag.startsWith("v")) throw new Error(`the tag ${JSON.stringify(tag)} does not start with v`);
   return parseVersion(tag.slice(1));

@@ -1,6 +1,7 @@
 import { newestFirst, parseVersion } from "./versions.ts";
 
-export type Served = { signed: number; validUntil: number; versions: readonly string[] };
+export type Lifetime = { signed: number; validUntil: number };
+export type Served = { versions: readonly string[]; lifetime: Lifetime | undefined };
 
 function date(index: string, name: "Date" | "Valid-Until"): number {
   const text = new RegExp(`^${name}: (.+)$`, "m").exec(index)?.[1];
@@ -9,8 +10,13 @@ function date(index: string, name: "Date" | "Valid-Until"): number {
   return seconds;
 }
 
-export function parseServed(index: string, packages: string): Served {
-  const versions = [...packages.matchAll(/^Version: (.+)-1$/gm)].map(([, version = ""]) => parseVersion(version));
+export const parseLifetime = (index: string): Lifetime => ({ signed: date(index, "Date"), validUntil: date(index, "Valid-Until") });
+
+export function parseVersions(packages: string): string[] {
+  const versions = [...packages.matchAll(/^Version: (.*)$/gm)].map(([, version = ""]) => {
+    if (!version.endsWith("-1")) throw new Error(`the served index lists the unknown version ${JSON.stringify(version)}`);
+    return parseVersion(version.slice(0, -2));
+  });
   if (versions.length === 0) throw new Error("the served index lists no version");
-  return { signed: date(index, "Date"), validUntil: date(index, "Valid-Until"), versions: versions.sort(newestFirst) };
+  return versions.sort(newestFirst);
 }

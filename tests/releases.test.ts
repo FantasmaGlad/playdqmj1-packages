@@ -4,11 +4,19 @@ import { admittedFiles, PACKAGES, SCOOP_MANIFEST } from "../src/release/files.ts
 import { parsePolicy } from "../src/release/policy.ts";
 import { keptReleases, type Listed, parseListed } from "../src/release/releases.ts";
 
-const NAMES = PACKAGES.map(({ released }) => released);
+const NAMES = [
+  "playdqmj1_amd64.deb",
+  "playdqmj1.x86_64.rpm",
+  "playdqmj1-x86_64.pkg.tar.zst",
+  "playdqmj1_arm64.deb",
+  "playdqmj1.aarch64.rpm",
+  "playdqmj1-aarch64.pkg.tar.zst",
+];
 const POLICY = { keep: 3, withdrawn: [], validDays: 45, renewDays: 38 };
 const listed = (tag: string, files: readonly string[] = NAMES): Listed => ({ tag, published: "2026-12-23T19:17:47Z", files });
 
 test("each package of a release has one address, with its version", () => {
+  assert.deepEqual(PACKAGES.map(({ released }) => released), NAMES);
   assert.deepEqual(PACKAGES.map(({ published }) => published("0.1.1")), [
     "debian/pool/main/p/playdqmj1/playdqmj1_0.1.1-1_amd64.deb",
     "rpm/x86_64/playdqmj1-0.1.1-1.x86_64.rpm",
@@ -41,10 +49,18 @@ test("a release that cannot be read stops everything", () => {
   assert.throws(() => keptReleases([listed("v0.1.1", [])], POLICY), /has no/);
 });
 
-test("a hundred releases are read, not one more", () => {
-  const lines = (count: number): string => Array.from({ length: count }, (_, patch) => `${JSON.stringify(listed(`v0.0.${patch}`))}\n`).join("");
-  assert.equal(parseListed(lines(100)).length, 100);
-  assert.throws(() => parseListed(lines(101)), /101 releases are published, 100 at most/);
+test("the hundred latest releases are read, and a tag that is not a version is left out with a warning", () => {
+  const read = (...tags: string[]) => {
+    const warnings: string[] = [];
+    const kept = parseListed(tags.map((tag) => `${JSON.stringify(listed(tag))}\n`).join(""), (message) => warnings.push(message));
+    return { tags: kept.map(({ tag }) => tag), warnings };
+  };
+  const many = Array.from({ length: 101 }, (_, at) => `v0.0.${200 - at}`);
+  assert.deepEqual(read(...many.slice(0, 100)), { tags: many.slice(0, 100), warnings: [] });
+  assert.deepEqual(read(...many), { tags: many.slice(0, 100), warnings: ["101 releases are published, the 100 latest are read"] });
+  const { tags, warnings } = read("v0.1.1", "nightly", "v1.0.0-rc.1", "0.1.0");
+  assert.deepEqual(tags, ["v0.1.1"]);
+  assert.equal(warnings.length, 3);
 });
 
 test("the policy is bounded and has no unknown entry", () => {

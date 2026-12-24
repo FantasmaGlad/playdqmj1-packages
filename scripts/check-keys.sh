@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
+unset CDPATH
 minimum_days=${1:-1}
 root=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 GNUPGHOME=$(mktemp -d)
@@ -19,13 +20,17 @@ require_time_left() {
 check_key() {
   local file=$1 expected=$2 listing
   listing=$(gpg --batch --quiet --show-keys --with-colons "$root/$file")
-  if [ "$(awk -F: '$1 == "fpr" { print $10; exit }' <<<"$listing")" != "$expected" ]; then
-    echo "$file: unexpected fingerprint" >&2
+  if [ "$(awk -F: '$1 == "pub" { primary = 1 } $1 == "fpr" && primary { print $10; primary = 0 }' <<<"$listing")" != "$expected" ]; then
+    echo "$file: not the expected key, alone" >&2
+    exit 1
+  fi
+  if awk -F: '$1 == "pub" && $2 == "r" { bad = 1 } $1 == "sub" { subkeys++; revoked += $2 == "r" } END { exit !(bad || subkeys && revoked == subkeys) }' <<<"$listing"; then
+    echo "$file: the key or all its subkeys are revoked" >&2
     exit 1
   fi
   while read -r until; do
     require_time_left "$file" "$until"
-  done < <(awk -F: '$1 == "pub" || $1 == "sub" { print $7 }' <<<"$listing")
+  done < <(awk -F: '($1 == "pub" || $1 == "sub") && $2 != "r" { print $7 }' <<<"$listing")
 }
 
 check_key .github/release/playdqmj1-release-key.asc 7AF3AFFCF7102D5D244F1D6F73F4573A6E278260
