@@ -7,13 +7,14 @@ export const JA: Locale = {
   missing: "このページは存在しません。",
   share: { title: "PlayDQMJ1 パッケージ", lines: ["Linux、macOS、Windows", "アップデートはシステムにおまかせ"] },
   title: "PlayDQMJ1 パッケージ",
+  head: "PlayDQMJ1 パッケージ（Linux、macOS、Windows）",
   description:
     "APT、DNF、Zypper、pacman、Portage、Homebrew、Scoop で PlayDQMJ1 のビューアをインストールし、更新できます。バトルはまだ遊べません。",
   lead: "PlayDQMJ1 を一度インストールすれば、その後の更新はお使いのシステムがほかのソフトとまとめて行います。",
   progress: [
-    "動作：お持ちの ROM の読み込み、モデル表示、音楽再生、設定。",
-    "未対応：戦闘、探索、セーブ。",
-    "予定：戦闘、一人用のゲーム、オンライン対戦、リプレイ。",
+    "対応済み：お持ちの ROM の読み込み、モデル表示、音楽再生、設定。",
+    "未対応：バトル、探索、セーブ。",
+    "予定：バトル、一人用のゲーム、オンライン対戦、リプレイ。",
   ],
   version: { current: "バージョン", notes: "変更点" },
   key: {
@@ -36,7 +37,7 @@ export const JA: Locale = {
   copy: ["コピー", "コピーしました"],
   sites: "プロジェクトのサイト",
   source: "ソースコード",
-  mirror: "Codeberg のミラー",
+  mirror: "Codeberg のバックアップ",
   report: "脆弱性を報告する",
   rights:
     "ファンによる非公式のプロジェクトであり、SQUARE ENIX とは関係ありません。『ドラゴンクエストモンスターズ ジョーカー』とその音楽の権利は、すべて ARMOR PROJECT、BIRD STUDIO、SQUARE ENIX、SUGIYAMA KOBO に帰属します。",

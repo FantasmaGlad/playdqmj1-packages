@@ -7,6 +7,7 @@ export const EN: Locale = {
   missing: "This page does not exist.",
   share: { title: "PlayDQMJ1 packages", lines: ["Linux, macOS, Windows", "Installed once, updated by your system"] },
   title: "PlayDQMJ1 packages",
+  head: "PlayDQMJ1 packages for Linux, macOS and Windows",
   description:
     "Install the PlayDQMJ1 viewer with APT, DNF, Zypper, pacman, Portage, Homebrew or Scoop, and keep it up to date. No battle can be played yet.",
   lead: "Install PlayDQMJ1 once. Your system then updates it with the rest.",

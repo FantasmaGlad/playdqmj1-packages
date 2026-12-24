@@ -86,7 +86,7 @@ test("the footer links the six sites in the language of the page, the source, it
 test("a page reads without its script, loads its own files only and stays light", () => {
   for (const html of EVERY) {
     const loaded = [...html.matchAll(/(?:src|<link rel="(?:stylesheet|icon)" href)="([^"]+)"/g)].map(([, address = ""]) => address);
-    for (const address of loaded) assert.match(address, /^\/(site\.css|copy\.js|icons\/\w+\.svg)$/);
+    for (const address of loaded) assert.match(address, /^\/(site\.css|copy\.js|favicon\.ico|icon\.png|icons\/\w+\.svg)$/);
     assert.doesNotMatch(html, /<iframe|<style|\sstyle="|\son\w+="|@import/);
     assert.ok(brotliCompressSync(html).length <= MOST_BYTES);
     assert.equal(html.match(/<h1>/g)?.length, 1);

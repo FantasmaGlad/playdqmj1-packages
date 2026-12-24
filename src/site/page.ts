@@ -3,6 +3,7 @@ import { servedChannels } from "../channels/index.ts";
 import { CLIENT } from "../links.ts";
 import type { Release } from "../release/releases.ts";
 import { escape } from "./escape.ts";
+import { FAVICON } from "./favicon.ts";
 import { renderFooter } from "./footer.ts";
 import { DEFAULT_LOCALE, LOCALES, urlOf } from "./locales/index.ts";
 import type { Locale } from "./locales/text.ts";
@@ -19,7 +20,7 @@ function sharing(locale: Locale): string[] {
   const properties = [
     ["og:type", "website"],
     ["og:site_name", DEFAULT_LOCALE.title],
-    ["og:title", locale.title],
+    ["og:title", locale.head],
     ["og:description", locale.description],
     ["og:url", urlOf(locale)],
     ["og:locale", locale.territory],
@@ -33,13 +34,14 @@ function head(locale: Locale): string {
   return [
     '<meta charset="utf-8">',
     '<meta name="viewport" content="width=device-width, initial-scale=1">',
-    `<title>${escape(locale.title)}</title>`,
+    `<title>${escape(locale.head)}</title>`,
     `<meta name="description" content="${escape(locale.description)}">`,
     `<link rel="canonical" href="${urlOf(locale)}">`,
     ...alternates.map(([language, href]) => `<link rel="alternate" hreflang="${language}" href="${href}">`),
     ...sharing(locale),
     ...shareImage(locale),
     ...(locale === DEFAULT_LOCALE ? [siteName()] : []),
+    ...FAVICON,
     '<link rel="stylesheet" href="/site.css">',
     '<script src="/copy.js" defer></script>',
   ].join("\n");
