@@ -34,7 +34,7 @@
 | <img src="icons/debian.svg" width="20" height="20" valign="middle" alt="Debian">&nbsp;**[APT](https://packages.dqmj1.wiki/ja/#apt)** (Debian 12+, Ubuntu 24.04+) | x86_64、ARM64 |
 | <img src="icons/fedora.svg" width="20" height="20" valign="middle" alt="Fedora">&nbsp;**[DNF](https://packages.dqmj1.wiki/ja/#dnf)** (Fedora 45+, RHEL 10, AlmaLinux 10) | x86_64、ARM64 |
 | <img src="icons/opensuse.svg" width="20" height="20" valign="middle" alt="openSUSE">&nbsp;**[Zypper](https://packages.dqmj1.wiki/ja/#zypper)** (openSUSE Leap 16, Tumbleweed) | x86_64、ARM64 |
-| <img src="icons/arch.svg" width="20" height="20" valign="middle" alt="Arch Linux">&nbsp;**[pacman](https://packages.dqmj1.wiki/ja/#pacman)** (Arch Linux) | x86_64、ARM64 |
+| <img src="icons/arch.svg" width="20" height="20" valign="middle" alt="Arch Linux">&nbsp;**[pacman](https://packages.dqmj1.wiki/ja/#pacman)** (Arch Linux) | x86_64 |
 | <img src="icons/gentoo.svg" width="20" height="20" valign="middle" alt="Gentoo">&nbsp;**[Portage](https://packages.dqmj1.wiki/ja/#portage)** (Gentoo) | x86_64、ARM64 |
 | <img src="icons/homebrew.svg" width="20" height="20" valign="middle" alt="Homebrew">&nbsp;**[Homebrew](https://packages.dqmj1.wiki/ja/#homebrew)** (macOS 14.2+) | x86_64、ARM64 |
 | <img src="icons/windows.svg" width="20" height="20" valign="middle" alt="Windows">&nbsp;**[Scoop](https://packages.dqmj1.wiki/ja/#scoop)** (Windows 10+) | x86_64、ARM64 |

@@ -19,9 +19,9 @@ export const EN: Locale = {
   steps: { install: "Install", update: "Update", rollback: "Go back", remove: "Remove" },
   notes: {
     homebrew:
-      "The application carries no Apple signature: macOS refuses its first launch. Open it once, close the message, then choose Open Anyway in System Settings, Privacy & Security.",
+      "The application carries no Apple signature: macOS refuses the first launch of each version. Open it once, close the message, then choose Open Anyway in System Settings, Privacy & Security.",
     portage: "The first command needs app-eselect/eselect-repository.",
-    scoop: "The settings stay in %APPDATA%\\PlayDQMJ1 after the removal.",
+    scoop: "The settings stay in %APPDATA%\\PlayDQMJ1 after the removal. A version you went back to stays as it is: remove it and install again to get the updates.",
   },
   installers: { text: "Without a package manager:", link: "installers and archives of each version" },
   copy: ["Copy", "Copied"],

@@ -19,9 +19,9 @@ export const FR: Locale = {
   steps: { install: "Installer", update: "Mettre à jour", rollback: "Revenir en arrière", remove: "Retirer" },
   notes: {
     homebrew:
-      "L’application n’est pas signée par Apple : macOS refuse son premier lancement. Ouvrez-la une fois, fermez le message, puis choisissez « Ouvrir quand même » dans Réglages Système, Confidentialité et sécurité.",
+      "L’application n’est pas signée par Apple : macOS refuse le premier lancement de chaque version. Ouvrez-la une fois, fermez le message, puis choisissez « Ouvrir quand même » dans Réglages Système, Confidentialité et sécurité.",
     portage: "La première commande demande app-eselect/eselect-repository.",
-    scoop: "Les réglages restent dans %APPDATA%\\PlayDQMJ1 après le retrait.",
+    scoop: "Les réglages restent dans %APPDATA%\\PlayDQMJ1 après le retrait. Une version à laquelle vous êtes revenu reste telle quelle : retirez-la et réinstallez pour recevoir les mises à jour.",
   },
   installers: { text: "Sans gestionnaire de paquets :", link: "installateurs et archives de chaque version" },
   copy: ["Copier", "Copié"],

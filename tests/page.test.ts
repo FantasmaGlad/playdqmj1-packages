@@ -16,12 +16,13 @@ const file = (name: string): string => readFileSync(new URL(`../${name}`, import
 const links = (html: string): string[] => [...html.matchAll(/<a [^>]*href="([^"]+)"/g)].map(([, href = ""]) => href);
 const plain = (html: string): string => html.replaceAll("&lt;", "<").replaceAll("&gt;", ">").replaceAll("&quot;", '"').replaceAll("&amp;", "&");
 
-test("the page shows, channel by channel, the commands that the trials run", () => {
+test("the page shows, channel by channel, the commands of its package manager", () => {
   const context = { fingerprint: FACTS.fingerprint.replaceAll(" ", ""), previous: "0.1.9" };
   for (const { locale, html } of PAGES) {
     const sections = html.split("<section ").slice(1);
     assert.deepEqual(sections.map((section) => /^id="(\w+)"/.exec(section)?.[1]), CHANNELS.map(({ id }) => id), locale.lang);
     for (const [at, channel] of CHANNELS.entries()) {
+      assert.ok(sections[at]?.includes(`· ${channel.id === "pacman" ? "x86_64" : "x86_64, ARM64"}</span>`), channel.id);
       const steps = channel.steps(context);
       const expected = STEPS.flatMap((step) => (steps[step] ? [[locale.steps[step], steps[step].join("\n")]] : []));
       const shown = [...(sections[at] ?? "").matchAll(/<dt>([^<]+)<\/dt><dd><pre><code>([^]*?)<\/code><\/pre><\/dd>/g)];

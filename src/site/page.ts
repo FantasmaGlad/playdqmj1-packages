@@ -11,7 +11,7 @@ import { siteName } from "./structured.ts";
 
 export type Facts = { fingerprint: string; expires: string; releases: readonly [Release, ...Release[]] };
 
-const ARCHITECTURES = "x86_64, ARM64";
+export const architecturesOf = ({ architectures = "x86_64, ARM64" }: Channel): string => architectures;
 
 export const dayOf = (seconds: number): string => new Date(seconds * 1000).toISOString().slice(0, 10);
 
@@ -64,7 +64,7 @@ function section(channel: Channel, locale: Locale, { fingerprint, releases }: Fa
   });
   const note = locale.notes[channel.id];
   return `<section id="${channel.id}">
-<h2><img src="/icons/${channel.icon}.svg" width="20" height="20" alt=""> ${escape(channel.systems)} (${channel.tool}) <span class="arch">· ${ARCHITECTURES}</span></h2>${note ? `\n<p>${escape(note)}</p>` : ""}
+<h2><img src="/icons/${channel.icon}.svg" width="20" height="20" alt=""> ${escape(channel.systems)} (${channel.tool}) <span class="arch">· ${architecturesOf(channel)}</span></h2>${note ? `\n<p>${escape(note)}</p>` : ""}
 <dl class="steps">
 ${rows.join("\n")}
 </dl>
