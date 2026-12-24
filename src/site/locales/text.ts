@@ -7,6 +7,7 @@ export type Locale = {
   missing: string;
   share: { title: string; lines: readonly string[] };
   title: string;
+  head: string;
   description: string;
   lead: string;
   progress: readonly [string, string, string];
