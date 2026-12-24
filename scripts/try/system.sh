@@ -6,6 +6,7 @@ trial=$2
 site=$3
 try=$4
 export LC_ALL=C.UTF-8 TERM=dumb
+readonly MOST_SECONDS=${MOST_SECONDS:-480}
 latest=$(sed -n 1p "$trial/versions")
 previous=$(sed -n 2p "$trial/versions")
 
@@ -34,7 +35,7 @@ converse() {
       *"[y/N]: ") echo y >&"$answers" ;;
       *"] ("?*"): ") echo >&"$answers" ;;
     esac
-  done < <(script --quiet --return --echo never --command "$1" /dev/null < /tmp/answers && echo 0 > /tmp/status || echo 1 > /tmp/status)
+  done < <(timeout --kill-after=10 "$MOST_SECONDS" script --quiet --return --echo never --command "$1" /dev/null < /tmp/answers && echo 0 > /tmp/status || echo "$?" > /tmp/status)
   exec {answers}>&-
   return "$(cat /tmp/status)"
 }
@@ -42,15 +43,20 @@ converse() {
 answer() {
   case $channel in
     dnf | zypper) converse "$1" ;;
-    *) yes 2> /dev/null | bash -euc "$1" ;;
+    *) yes 2> /dev/null | timeout --kill-after=10 "$MOST_SECONDS" bash -euc "$1" ;;
   esac
 }
 
 follow() {
-  local command
+  local command status
   while read -r command <&3; do
     echo "+ $command"
-    (set +o pipefail && answer "$command") || return 1
+    status=0
+    (set +o pipefail && answer "$command") || status=$?
+    if [ "$status" -eq 124 ] || [ "$status" -eq 137 ]; then
+      echo "ERROR: stopped after $MOST_SECONDS seconds, waiting for a mirror or for an answer that this trial does not give: $command" >&2
+    fi
+    [ "$status" -eq 0 ] || return 1
   done 3< "$trial/commands/$channel/$1"
 }
 

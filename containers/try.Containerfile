@@ -12,7 +12,8 @@ FROM docker.io/library/archlinux:base-20261220.0.641360@sha256:ff915a70e9b20e35d
 FROM ${SYSTEM} AS apt-online
 COPY authority.crt /usr/local/share/ca-certificates/trial.crt
 RUN printf 'Acquire::http::Timeout "20";\nAcquire::Retries "5";\n' > /etc/apt/apt.conf.d/90-retries \
-  && apt-get update && apt-get install --yes --no-install-recommends ca-certificates sudo wget && update-ca-certificates
+  && apt-get update && apt-get install --yes --no-install-recommends ca-certificates sudo wget && update-ca-certificates \
+  && echo 'debconf debconf/frontend select Noninteractive' | debconf-set-selections
 
 FROM apt-online AS apt
 COPY *.deb /packages/
