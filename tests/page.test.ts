@@ -61,24 +61,28 @@ test("the page names the key, its fingerprint, its end and the served version", 
   }
 });
 
-test("the footer links the six sites in the language of the page, the source, its copy and the languages", () => {
+test("the footer holds the links that every site of the project shares, in their order", () => {
   for (const { locale, html } of PAGES) {
     const footer = html.slice(html.indexOf("<footer>"));
     const path = pathOf(locale);
     assert.deepEqual(links(footer), [
-      `https://dqmj1.wiki${path}`,
       `https://play.dqmj1.wiki${path}`,
+      `https://play.dqmj1.wiki${path}leaderboards`,
+      `https://play.dqmj1.wiki${path}replays`,
+      `https://play.dqmj1.wiki${path}status`,
+      `https://dqmj1.wiki${path}project/`,
+      "https://github.com/FantasmaGlad/playdqmj1-packages",
+      "https://codeberg.org/FantasmaGlad/playdqmj1-packages",
       `https://reverse.dqmj1.wiki${path}`,
       `https://music.dqmj1.wiki${path}`,
       path,
-      `https://security.dqmj1.wiki${path}`,
-      "https://github.com/FantasmaGlad/playdqmj1-packages",
-      "https://codeberg.org/FantasmaGlad/playdqmj1-packages",
+      "https://github.com/FantasmaGlad/playdqmj1-packages/blob/main/docs/CONTRIBUTING.md",
       `https://security.dqmj1.wiki${path}`,
       "/",
       "/fr/",
       "/ja/",
     ]);
+    assert.ok(footer.includes(`<a href="${path}" aria-current="page">${locale.footer.project.packages}</a>`), locale.lang);
     for (const holder of ["ARMOR PROJECT", "BIRD STUDIO", "SQUARE ENIX", "SUGIYAMA KOBO"]) assert.ok(footer.includes(holder), `${locale.lang}: ${holder}`);
   }
 });

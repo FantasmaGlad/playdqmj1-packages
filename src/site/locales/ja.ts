@@ -35,10 +35,28 @@ export const JA: Locale = {
   },
   installers: { text: "パッケージマネージャーを使わない場合：", link: "各バージョンのインストーラーとアーカイブ" },
   copy: ["コピー", "コピーしました"],
-  sites: "プロジェクトのサイト",
-  source: "ソースコード",
-  mirror: "Codeberg のバックアップ",
-  report: "脆弱性を報告する",
-  rights:
-    "ファンによる非公式のプロジェクトであり、SQUARE ENIX とは関係ありません。『ドラゴンクエストモンスターズ ジョーカー』とその音楽の権利は、すべて ARMOR PROJECT、BIRD STUDIO、SQUARE ENIX、SUGIYAMA KOBO に帰属します。",
+  footer: {
+    label: "サイトマップ",
+    rights:
+      "ファンによる非公式のプロジェクトであり、SQUARE ENIX とは関係ありません。『ドラゴンクエストモンスターズ ジョーカー』とその音楽の権利は、すべて ARMOR PROJECT、BIRD STUDIO、SQUARE ENIX、SUGIYAMA KOBO に帰属します。",
+    game: {
+      title: "ゲーム",
+      play: "ビューアを開く",
+      leaderboards: "ランキング",
+      replays: "リプレイ",
+      status: "サーバーの稼働状況",
+    },
+    project: {
+      title: "プロジェクト",
+      about: "プロジェクトについて",
+      source: "ソースコード",
+      copy: "Codeberg のバックアップ",
+      decompilation: "逆コンパイル",
+      music: "作曲ツール",
+      packages: "パッケージ",
+      contribute: "開発に参加する",
+      report: "脆弱性を報告する",
+    },
+    languages: "言語",
+  },
 };
