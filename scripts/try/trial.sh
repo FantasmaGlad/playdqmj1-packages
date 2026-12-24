@@ -35,6 +35,7 @@ admit_older() {
 
 site() {
   "$root/scripts/try/site.sh" "$work/$2" "$work/keys/$3.asc" "$work/keys/$4.key" "$5" "$1"
+  cp "$work/keys/$3.asc" "$1/playdqmj1.asc"
 }
 
 require_released_content() {
@@ -49,6 +50,27 @@ require_released_content() {
     rm -r "$work/altered"
   done
   echo "a package that is not the released one is not indexed"
+}
+
+require_checks() {
+  local check=$root/scripts/check-repositories.sh key=$work/keys/trusted.asc name file output
+  "$check" "$key" "$trial/sites/new" 30
+  for name in expired:"less than 30 days" stranger:"not signed by the published key"; do
+    if output=$("$check" "$key" "$trial/sites/${name%%:*}" 30 2>&1) || [[ "$output" != *"${name#*:}"* ]]; then
+      echo "ERROR: the check accepts ${name%%:*}: $output" >&2
+      return 1
+    fi
+  done
+  while read -r file; do
+    cp -r "$trial/sites/new" "$work/altered"
+    echo >> "$work/altered/$file"
+    if output=$("$check" "$key" "$work/altered" 30 2>&1) || [[ "$output" != *"FAILED $file"* ]]; then
+      echo "ERROR: the check accepts an altered $file: $output" >&2
+      return 1
+    fi
+    rm -r "$work/altered"
+  done < <(cd "$trial/sites/new" && find debian/pool rpm/aarch64 arch/x86_64 debian/dists -type f \( -name '*.deb' -o -name '*.rpm' -o -name '*.xml' -o -name '*primary.xml.gz' -o -name '*.zst' -o -name '*.db' -o -name '*.files' -o -name 'Packages*' -o -name 'Release' \) -print)
+  echo "the check of the served repositories refuses each altered file"
 }
 
 unsigned_packages() {
@@ -96,6 +118,7 @@ admit_older
 create_sites
 require_quiet_renewal
 require_released_content
+require_checks
 cp "$trial"/sites/new/playdqmj1.* "$trial/sites/stranger/"
 cp -r "$trial/sites/new" "$trial/sites/revoked"
 cp "$trial"/sites/revoked-spare/playdqmj1.* "$trial/sites/revoked/"

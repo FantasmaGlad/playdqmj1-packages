@@ -70,6 +70,29 @@ Every signature is dated from the release, or from the subkey when it is younger
 
 `pnpm run share` draws the images of `public/share/` from the texts of `src/site/locales/`. The files of `scripts/share/` are the same in each repository that has a site. Its font, under its own [license](../scripts/share/OFL.txt), holds the letters in use: `subset.py` adds one.
 
+## Publication
+
+`publish.yml` runs on each push to `main`, every six hours and by hand, never on a pull request. It stops after `decide` when nothing changes.
+
+| Job | Work |
+| :--- | :--- |
+| `decide` | Compares the served index with the published releases |
+| `admit` | Downloads and admits the releases to serve |
+| `site`, `build` | Write the pages, give each package its address |
+| `sign-packages` | Signs the RPM packages |
+| `index` | Admits the releases again, compares the packages with them, writes the indexes twice |
+| `sign-indexes` | Signs the indexes and the pacman packages |
+| `assemble` | Checks every signature and digest, joins the pages, 800 MiB at most |
+| `check` | Runs the trials on the signed repositories |
+| `publish`, `verify` | Publish, wait for the signed index, read the whole site, again while an edge holds an older page |
+| `announce`, `prune` | Tell the search engines, keep three deployments |
+
+A run that fails publishes nothing and starts again six hours later. A renewal, which changes the dates of the index and no version, begins 38 days before its end and goes on without the systems whose mirrors do not answer.
+
+A run by hand with a tag publishes it whatever is served. The first publication needs it as long as the address of the site does not answer.
+
+`scripts/check-published.sh` reads the served site: its pages and headers against the repository, its packages against the releases, its indexes against the published key. `watch.yml` runs it each Monday, requires 30 days before the end of the APT index and 60 before the end of a key, and installs the client with Scoop.
+
 ## Trials
 
 `src/channels/` holds the commands that a player types. The trials read them there. They need `podman`, and the network to build the images:
