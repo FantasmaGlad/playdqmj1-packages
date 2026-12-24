@@ -17,6 +17,7 @@ function Invoke-Step([string]$Step, [string]$Expected) {
 
 node src/channels/write-commands.ts commands ("0" * 40)
 if ($LASTEXITCODE -ne 0) { throw "the commands cannot be written" }
+New-Item -ItemType Directory -Force (Split-Path $client) | Out-Null
 Invoke-Scoop "config", "use_external_7zip", "true"
 Invoke-Scoop "config", "last_update", (Get-Date -Format o)
 Invoke-Step "install" "'playdqmj1' .* was installed successfully"
