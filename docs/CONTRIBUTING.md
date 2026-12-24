@@ -87,7 +87,7 @@ Every signature is dated from the release, or from the subkey when it is younger
 | `publish`, `verify` | Publish, wait for the signed index, read the whole site, again while an edge holds an older page |
 | `announce`, `prune` | Tell the search engines, keep three deployments |
 
-A run that fails publishes nothing and starts again six hours later. A renewal, which changes the dates of the index and no version, begins 38 days before its end and goes on without the systems whose mirrors do not answer.
+A run that fails before `publish` changes nothing. `verify` comes after it: its failure tells that what is served is wrong and takes nothing back. The schedule compares versions and dates only, so a failed push is started again by hand, with its own run. The same goes for a run that waits, which GitHub cancels when a newer one comes. A renewal, which changes the dates of the index and no version, begins 38 days before its end and goes on without the systems whose mirrors do not answer.
 
 A run by hand with a tag publishes it whatever is served. The first publication needs it as long as the address of the site does not answer.
 
@@ -95,7 +95,16 @@ A run by hand with a tag publishes it whatever is served. The first publication 
 
 ## Trials
 
-`src/channels/` holds the commands that a player types. The trials read them there. They need `podman`, and the network to build the images:
+`src/channels/` holds the commands of the page. What CI runs of them:
+
+| Channel | Where | What |
+| :--- | :--- | :--- |
+| APT, DNF, Zypper, pacman | `ci.yml`, `publish.yml` | Every command, as the page shows it |
+| Scoop | `watch.yml`, each Monday | The commands of the page, except the return to an older version |
+| Homebrew | `ci.yml` of `homebrew-playdqmj1` | Its own commands on a local tap: installation, update, removal |
+| Portage | `ci.yml` of `playdqmj1-overlay` | Its own commands on a local copy, without a question: installation, update, removal |
+
+The trials of the four repositories need `podman`, and the network to build the images:
 
 ```bash
 RELEASES=$(.github/scripts/decide.sh --new-site \
