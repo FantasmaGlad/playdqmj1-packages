@@ -52,25 +52,33 @@ require_released_content() {
   echo "a package that is not the released one is not indexed"
 }
 
+require_refusal() {
+  local output
+  if output=$("$root/scripts/check-repositories.sh" "$work/keys/trusted.asc" "$1" 30 2>&1) || [[ "$output" != *"$2"* ]]; then
+    echo "ERROR: the check does not answer '$2': $output" >&2
+    return 1
+  fi
+}
+
 require_checks() {
-  local check=$root/scripts/check-repositories.sh key=$work/keys/trusted.asc name file output
-  "$check" "$key" "$trial/sites/new" 30
-  for name in expired:"less than 30 days" stranger:"not signed by the published key"; do
-    if output=$("$check" "$key" "$trial/sites/${name%%:*}" 30 2>&1) || [[ "$output" != *"${name#*:}"* ]]; then
-      echo "ERROR: the check accepts ${name%%:*}: $output" >&2
-      return 1
-    fi
-  done
+  local file suffix altered=$work/altered
+  "$root/scripts/check-repositories.sh" "$work/keys/trusted.asc" "$trial/sites/new" 30
+  require_refusal "$trial/sites/expired" "less than 30 days"
+  require_refusal "$trial/sites/stranger" "not signed by the published key"
+  cp -r "$trial/sites/new" "$altered"
+  file=arch/x86_64/playdqmj1-$latest-1-x86_64.pkg.tar.zst
+  for suffix in "" .sig; do cp "$altered/${file/$latest/$OLDER}$suffix" "$altered/$file$suffix"; done
+  require_refusal "$altered" "FAILED $file is not the file of its index"
+  rm -r "$altered"
   while read -r file; do
-    cp -r "$trial/sites/new" "$work/altered"
-    echo >> "$work/altered/$file"
-    if output=$("$check" "$key" "$work/altered" 30 2>&1) || [[ "$output" != *"FAILED $file"* ]]; then
-      echo "ERROR: the check accepts an altered $file: $output" >&2
-      return 1
-    fi
-    rm -r "$work/altered"
+    cp -r "$trial/sites/new" "$altered"
+    echo >> "$altered/$file"
+    require_refusal "$altered" "FAILED $file"
+    rm "$altered/$file"
+    require_refusal "$altered" "FAILED $file"
+    rm -r "$altered"
   done < <(cd "$trial/sites/new" && find debian/pool rpm/aarch64 arch/x86_64 debian/dists -type f \( -name '*.deb' -o -name '*.rpm' -o -name '*.xml' -o -name '*primary.xml.gz' -o -name '*.zst' -o -name '*.db' -o -name '*.files' -o -name 'Packages*' -o -name 'Release' \) -print)
-  echo "the check of the served repositories refuses each altered file"
+  echo "the check of the served repositories refuses each altered or absent file"
 }
 
 unsigned_packages() {

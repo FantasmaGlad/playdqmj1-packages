@@ -33,9 +33,15 @@ digest() {
 }
 
 listed() {
-  if ! grep -qF "$(digest "$tree/$1")" <<< "$2"; then
+  if [ ! -f "$tree/$1" ]; then
+    fail "$1 is absent"
+  elif ! grep -qF "$(digest "$tree/$1")" <<< "$2"; then
     fail "$1 is not the file of its index"
   fi
+}
+
+both() {
+  { sed -n "$3" && find "$tree/$1" -name "$2" -printf '%P\n'; } | sort -u
 }
 
 check_apt() {
@@ -54,7 +60,7 @@ check_apt() {
       listed "$file" "$index"
       cmp --silent "$tree/$file" "$tree/${list%/*}/by-hash/SHA256/$(digest "$tree/$file")" || fail "$file has no copy under its digest"
     done
-    for package in "$tree"/debian/pool/main/p/playdqmj1/*_"$architecture".deb; do listed "${package#"$tree/"}" "$(cat "$tree/$list")"; done
+    while read -r package; do listed "debian/$package" "$(cat "$tree/$list")"; done < <(both "debian" "*_$architecture.deb" 's/^Filename: //p' < "$tree/$list")
   done
 }
 
@@ -64,12 +70,15 @@ check_rpm() {
   index=$(cat "$tree/$folder/repodata/repomd.xml")
   primary=$(grep -oE 'repodata/[0-9a-f]{64}-primary\.xml\.gz' <<< "$index")
   listed "$folder/$primary" "$index"
-  for package in "$tree/$folder"/*.rpm; do listed "${package#"$tree/"}" "$(zcat "$tree/$folder/$primary")"; done
+  index=$(zcat "$tree/$folder/$primary")
+  while read -r package; do listed "$folder/$package" "$index"; done < <(both "$folder" "*.rpm" 's/.*<location href="\([^"]*\)".*/\1/p' <<< "$index")
 }
 
 check_pacman() {
-  local folder=$tree/arch/$1 file
-  for file in "$folder"/playdqmj1.{db,files} "$folder"/*.pkg.tar.zst; do signed "$file.sig" "$file" || true; done
+  local folder=arch/$1 file index
+  while read -r file; do signed "$tree/$folder/$file.sig" "$tree/$folder/$file" || true; done < <(find "$tree/$folder" -type f -printf '%f\n' | sed 's/\.sig$//' | sort -u)
+  index=$(tar --extract --gzip --to-stdout --wildcards --file "$tree/$folder/playdqmj1.db" '*/desc')
+  listed "$folder/$(sed -n '/^%FILENAME%$/{n;p}' <<< "$index")" "$index"
 }
 
 check_apt
@@ -78,4 +87,4 @@ for architecture in x86_64 aarch64; do
   check_pacman "$architecture"
 done
 [ "$failures" -eq 0 ] || { echo "$failures failures" >&2 && exit 1; }
-echo "every index is signed by the published key and every package is the one of its index"
+echo "every index is signed by the published key, every package is the one of its index or is signed beside it"
