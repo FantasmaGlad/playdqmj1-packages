@@ -33,7 +33,9 @@ test("the built folder holds the three pages, the public files, the icons and no
   assert.deepEqual(filesOf(site), [...filesOf("public"), ...written, ...icons].sort());
   assert.equal(read("CNAME"), "packages.dqmj1.wiki\n");
   assert.equal(read("404.html"), renderMissing());
-  for (const page of ["index.html", "fr/index.html", "ja/index.html"]) assert.ok(read(page).includes("A27F A0A4 DAA2 F603 4655 E4AA 0C99 988C 5166 3D2D"), page);
+  for (const page of ["index.html", "fr/index.html", "ja/index.html"]) {
+    for (const fact of ["A27F A0A4 DAA2 F603 4655 E4AA 0C99 988C 5166 3D2D</code>", " 2031-12-23</p>"]) assert.ok(read(page).includes(fact), `${page} ${fact}`);
+  }
   assert.match(read("sitemap.xml"), /<lastmod>2027-01-15<\/lastmod>/);
 });
 

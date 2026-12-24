@@ -76,10 +76,11 @@ test("the changed addresses are given to IndexNow with the key of the site, and 
 
 test("only the addresses whose day changed are announced", (t) => {
   const url = (path: string, day: string): string => `  <url><loc>https://packages.dqmj1.wiki${path}</loc><lastmod>${day}</lastmod></url>\n`;
-  const work = folder(t, { "before.xml": url("/", "2026-12-24") + url("/fr/", "2026-12-24"), "after.xml": url("/", "2026-12-24") + url("/fr/", "2026-12-25") });
+  const before = url("/", "2026-12-24") + url("/fr/", "2026-12-24") + url("/gone/", "2026-12-24");
+  const work = folder(t, { "before.xml": before, "after.xml": url("/", "2026-12-24") + url("/fr/", "2026-12-25") + url("/ja/", "2026-12-25") });
   const { stdout, status } = spawnSync("bash", ["scripts/changed-addresses.sh", join(work, "after.xml"), `file://${join(work, "before.xml")}`], { encoding: "utf8" });
   assert.equal(status, 0);
-  assert.equal(stdout, "https://packages.dqmj1.wiki/fr/\n");
+  assert.equal(stdout, "https://packages.dqmj1.wiki/fr/\nhttps://packages.dqmj1.wiki/ja/\n");
 });
 
 test("a renewal goes on without a system whose mirrors are silent, anything else stops", (t) => {
