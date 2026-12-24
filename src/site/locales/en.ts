@@ -35,10 +35,22 @@ export const EN: Locale = {
   },
   installers: { text: "Without a package manager:", link: "installers and archives of each version" },
   copy: ["Copy", "Copied"],
-  sites: "Sites of the project",
-  source: "Source code",
-  mirror: "Backup copy on Codeberg",
-  report: "Report a vulnerability",
-  rights:
-    "Unofficial fan project, not affiliated with SQUARE ENIX. All rights to Dragon Quest Monsters: Joker and its music belong to ARMOR PROJECT, BIRD STUDIO, SQUARE ENIX and SUGIYAMA KOBO.",
+  footer: {
+    label: "Site map",
+    rights:
+      "Unofficial fan project, not affiliated with SQUARE ENIX. All rights to Dragon Quest Monsters: Joker and its music belong to ARMOR PROJECT, BIRD STUDIO, SQUARE ENIX and SUGIYAMA KOBO.",
+    game: { title: "Game", play: "Open the viewer", leaderboards: "Leaderboards", replays: "Replays", status: "Server status" },
+    project: {
+      title: "Project",
+      about: "About the project",
+      source: "Source code",
+      copy: "Backup copy on Codeberg",
+      decompilation: "Decompilation",
+      music: "Music workshop",
+      packages: "Packages",
+      contribute: "Contribute",
+      report: "Report a vulnerability",
+    },
+    languages: "Languages",
+  },
 };

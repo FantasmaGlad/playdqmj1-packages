@@ -1,1 +1,1 @@
-export const TEXTS = { changed: "2026-12-24", digest: "6ce918e388f6ee1b" } as const;
+export const TEXTS = { changed: "2026-12-24", digest: "69afee6ac3d53279" } as const;
