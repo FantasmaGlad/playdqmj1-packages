@@ -16,6 +16,20 @@ const contrast = (one: string, other: string): number => {
   return (high + 0.05) / (low + 0.05);
 };
 
+const COLORED = /^(color|background|fill|stroke|[\w-]+-color)$/;
+const DRAWN = /^(border|outline|column-rule|box-shadow|text-shadow|text-decoration)(-(top|right|bottom|left|block|inline)(-(start|end))?)?$/;
+const FROM_THEME = /^(var\(--\w+\)|inherit|none|transparent)$/;
+const OF_A_LINE = /^(-?[\d.]+(px|em|rem)?|solid|dashed|dotted|double|underline)$/;
+const strays = (sheet: string): string[] =>
+  [...sheet.replaceAll(/:root \{[^}]+\}/g, "").matchAll(/\{([^{}]*)\}/g)]
+    .flatMap(([, body = ""]) => body.split(";"))
+    .map((line) => line.trim())
+    .filter((line) => {
+      const [, name = "", value = ""] = /^([\w-]+)\s*:\s*([^]+?)(?:\s*!important)?$/.exec(line) ?? [];
+      if (COLORED.test(name)) return !FROM_THEME.test(value);
+      return DRAWN.test(name) && value.split(/[\s,]+/).some((part) => !FROM_THEME.test(part) && !OF_A_LINE.test(part));
+    });
+
 test("the text stands out in both themes, and no rule sets a color of its own", () => {
   const themes = [...css.matchAll(/:root \{([^}]+)\}/g)].map(([, body = ""]) =>
     Object.fromEntries([...body.matchAll(/--(\w+): (#[0-9a-f]+);/g)].map(([, name, color]) => [name, color])),
@@ -26,4 +40,11 @@ test("the text stands out in both themes, and no rule sets a color of its own", 
   }
   assert.doesNotMatch(css.replaceAll(/:root \{[^}]+\}/g, ""), /#[0-9a-f]{3,8}\b|rgb|hsl/i);
   assert.match(css, /color-scheme: light dark;/);
+  assert.deepEqual(strays(css), []);
+});
+
+test("a color that is named or computed is seen, wherever it is set", () => {
+  for (const line of ["background: white", "color: gray", "color:CanvasText", "fill: color-mix(in srgb, red, blue)", "accent-color: red", "border: 1px solid red", "border-top-color: red", "outline: 2px solid white !important", "background: url(x) var(--ink)", "text-decoration: underline red"]) {
+    assert.deepEqual(strays(`@media print { p { margin: 0; ${line} } }`), [line]);
+  }
 });

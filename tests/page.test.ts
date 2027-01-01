@@ -13,7 +13,6 @@ import { FACTS, PAGES, release } from "./pages.ts";
 const MOST_BYTES = 10_240;
 const EVERY = [...PAGES.map(({ html }) => html), renderMissing()];
 const file = (name: string): string => readFileSync(new URL(`../${name}`, import.meta.url), "utf8");
-const links = (html: string): string[] => [...html.matchAll(/<a [^>]*href="([^"]+)"/g)].map(([, href = ""]) => href);
 const plain = (html: string): string => html.replaceAll("&lt;", "<").replaceAll("&gt;", ">").replaceAll("&quot;", '"').replaceAll("&amp;", "&");
 
 test("the page shows, channel by channel, the commands of its package manager", () => {
@@ -65,22 +64,23 @@ test("the footer holds the links that every site of the project shares, in their
   for (const { locale, html } of PAGES) {
     const footer = html.slice(html.indexOf("<footer>"));
     const path = pathOf(locale);
-    assert.deepEqual(links(footer), [
-      `https://play.dqmj1.wiki${path}`,
-      `https://play.dqmj1.wiki${path}leaderboards`,
-      `https://play.dqmj1.wiki${path}replays`,
-      `https://play.dqmj1.wiki${path}status`,
-      `https://dqmj1.wiki${path}project/`,
-      "https://github.com/FantasmaGlad/playdqmj1-packages",
-      "https://codeberg.org/FantasmaGlad/playdqmj1-packages",
-      `https://reverse.dqmj1.wiki${path}`,
-      `https://music.dqmj1.wiki${path}`,
-      path,
-      "https://github.com/FantasmaGlad/playdqmj1-packages/blob/main/docs/CONTRIBUTING.md",
-      `https://security.dqmj1.wiki${path}`,
-      "/",
-      "/fr/",
-      "/ja/",
+    const { game, project } = locale.footer;
+    assert.deepEqual([...footer.matchAll(/<a href="([^"]+)"[^>]*>([^<]*)<\/a>/g)].map(([, href, label]) => [href, label]), [
+      [`https://play.dqmj1.wiki${path}`, escape(game.play)],
+      [`https://play.dqmj1.wiki${path}leaderboards`, escape(game.leaderboards)],
+      [`https://play.dqmj1.wiki${path}replays`, escape(game.replays)],
+      [`https://play.dqmj1.wiki${path}status`, escape(game.status)],
+      [`https://dqmj1.wiki${path}project/`, escape(project.about)],
+      ["https://github.com/FantasmaGlad/playdqmj1-packages", escape(project.source)],
+      ["https://codeberg.org/FantasmaGlad/playdqmj1-packages", escape(project.copy)],
+      [`https://reverse.dqmj1.wiki${path}`, escape(project.decompilation)],
+      [`https://music.dqmj1.wiki${path}`, escape(project.music)],
+      [path, escape(project.packages)],
+      ["https://github.com/FantasmaGlad/playdqmj1-packages/blob/main/docs/CONTRIBUTING.md", escape(project.contribute)],
+      [`https://security.dqmj1.wiki${path}`, escape(project.report)],
+      ["/", "English"],
+      ["/fr/", "Français"],
+      ["/ja/", "日本語"],
     ]);
     assert.ok(footer.includes(`<a href="${path}" aria-current="page">${locale.footer.project.packages}</a>`), locale.lang);
     for (const holder of ["ARMOR PROJECT", "BIRD STUDIO", "SQUARE ENIX", "SUGIYAMA KOBO"]) assert.ok(footer.includes(holder), `${locale.lang}: ${holder}`);
