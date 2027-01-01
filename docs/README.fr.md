@@ -13,7 +13,7 @@
 </p>
 
 <p align="center">
-  Marche : ouvre votre ROM, montre ses modèles, joue sa musique, réglages.<br>
+  Fonctionne : ouvrir votre ROM, voir les modèles, écouter la musique, changer les réglages.<br>
   Pas encore : combats, exploration, sauvegardes.<br>
   Prévu : combats, jeu en solo, matchs en ligne, rediffusions.
 </p>
