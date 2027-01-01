@@ -38,7 +38,7 @@ export const EN: Locale = {
   footer: {
     label: "Site map",
     rights:
-      "Unofficial fan project, not affiliated with SQUARE ENIX. All rights to Dragon Quest Monsters: Joker and its music belong to ARMOR PROJECT, BIRD STUDIO, SQUARE ENIX and SUGIYAMA KOBO.",
+      "Unofficial fan project, not affiliated with SQUARE ENIX. All rights to Dragon Quest Monsters Joker and its music belong to ARMOR PROJECT, BIRD STUDIO, SQUARE ENIX and SUGIYAMA KOBO.",
     game: { title: "Game", play: "Open the viewer", leaderboards: "Leaderboards", replays: "Replays", status: "Server status" },
     project: {
       title: "Project",

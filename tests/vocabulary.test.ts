@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { renderMissing } from "../src/site/missing.ts";
 import { PAGES } from "./pages.ts";
-import { plannedIn, refusedIn } from "./vocabulary.ts";
+import { CUT_TITLE, plannedIn, refusedIn } from "./vocabulary.ts";
 
 const EVERY = [...PAGES.map(({ html }) => html), renderMissing()];
 const OFFERED = EVERY.filter((html) => !html.includes('content="noindex"'));
@@ -20,10 +20,16 @@ test("no text for the search engines makes a promise or borrows the words of ano
   }
 });
 
+test("no page cuts the name of the game", () => {
+  assert.ok(EVERY.length > 0);
+  for (const html of EVERY) assert.doesNotMatch(html, CUT_TITLE);
+});
+
 test("the refused words are seen in each language, and the right ones pass", () => {
   for (const text of [
-    "Dragon Quest ROM download", "Download the Dragon Quest Monsters: Joker ROM", "A free ROM", "Télécharger la ROM", "ROM gratuite", "ROM の無料ダウンロード", "A DS emulator", "Un émulateur",
+    "Dragon Quest ROM download", "Download the Dragon Quest Monsters Joker ROM", "A free ROM", "Télécharger la ROM", "ROM gratuite", "ROM の無料ダウンロード", "A DS emulator", "Un émulateur",
     "エミュレータ", "The official site", "Le site officiel", "公式サイト", "A remake", "リメイク版", "The best viewer", "Le meilleur projet", "最高のビューア",
+    ["Dragon Quest Monsters", "Joker"].join(": "), ["Dragon Quest Monsters", "Joker"].join("<br>"),
   ]) assert.notDeepEqual(refusedIn(text), [], text);
   for (const text of ["Unofficial fan project", "Projet de fans non officiel", "ファンによる非公式のプロジェクトです", "Open your own ROM", "Install the viewer"]) assert.deepEqual(refusedIn(text), [], text);
   for (const title of ["Online battles", "Combats en ligne", "オンライン対戦", "Replays"]) assert.notEqual(plannedIn(title), undefined, title);
