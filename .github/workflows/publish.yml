@@ -152,7 +152,9 @@ jobs:
     needs: build
     runs-on: ubuntu-24.04
     timeout-minutes: 10
-    environment: packages
+    environment:
+      name: packages
+      deployment: false
     permissions:
       contents: read
     steps:
@@ -231,7 +233,9 @@ jobs:
     needs: [decide, index]
     runs-on: ubuntu-24.04
     timeout-minutes: 10
-    environment: packages
+    environment:
+      name: packages
+      deployment: false
     permissions:
       contents: read
     steps:
