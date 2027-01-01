@@ -33,6 +33,7 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: ${{ steps.pins.outputs.node }}
+          package-manager-cache: false
       - name: Compare what is served with the repository and the releases
         id: site
         env:
@@ -68,6 +69,7 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: ${{ needs.watch.outputs.node }}
+          package-manager-cache: false
       - name: Install, update and remove the client with the commands of the page
         shell: pwsh
         run: scripts/try/scoop.ps1 scoop
