@@ -12,7 +12,7 @@ export const EN: Locale = {
     "Install the PlayDQMJ1 viewer with APT, DNF, Zypper, pacman, Portage, Homebrew or Scoop, and keep it up to date. No battle can be played yet.",
   lead: "Install PlayDQMJ1 once. Your system then updates it with the rest.",
   progress: [
-    "Works: opens your ROM, shows its models, plays its music, settings.",
+    "Works: opening your ROM, viewing its models, playing its music, changing the settings.",
     "Not yet: battles, exploration, saves.",
     "Planned: battles, the solo game, online matches, replays.",
   ],
@@ -46,7 +46,7 @@ export const EN: Locale = {
       source: "Source code",
       copy: "Backup copy on Codeberg",
       decompilation: "Decompilation",
-      music: "Music workshop",
+      music: "Music editor",
       packages: "Packages",
       contribute: "Contribute",
       report: "Report a vulnerability",

@@ -12,7 +12,7 @@ export const FR: Locale = {
     "Installez la visionneuse PlayDQMJ1 avec APT, DNF, Zypper, pacman, Portage, Homebrew ou Scoop, et tenez-la à jour. Aucun combat n’est encore jouable.",
   lead: "Installez PlayDQMJ1 une fois. Votre système le met ensuite à jour avec le reste.",
   progress: [
-    "Marche : ouvre votre ROM, montre ses modèles, joue sa musique, réglages.",
+    "Fonctionne : ouvrir votre ROM, voir les modèles, écouter la musique, changer les réglages.",
     "Pas encore : combats, exploration, sauvegardes.",
     "Prévu : combats, jeu en solo, matchs en ligne, rediffusions.",
   ],
@@ -46,7 +46,7 @@ export const FR: Locale = {
       source: "Code source",
       copy: "Copie de secours sur Codeberg",
       decompilation: "Décompilation",
-      music: "Atelier de musique",
+      music: "Éditeur de musique",
       packages: "Paquets",
       contribute: "Contribuer",
       report: "Signaler une faille",
