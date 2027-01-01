@@ -23,6 +23,8 @@ const PUBLISH = readFileSync(`${WORKFLOWS}/publish.yml`, "utf8");
 const JOBS = new Map(PUBLISH.slice(PUBLISH.indexOf("\njobs:\n")).split(/\n  (?=[a-z-]+:\n)/).slice(1).map((job) => [job.slice(0, job.indexOf(":")), job]));
 const fields = (name: string): string[] =>
   [...JOBS].flatMap(([job, text]) => [...text.matchAll(new RegExp(`\\n    ${name}: (.+)`, "g"))].map(([, value]) => `${job}: ${value}`));
+const ENVIRONMENTS = [...JOBS].flatMap(([job, text]) =>
+  [...text.matchAll(/\n    environment:((?:\n {6}.+)+)/g)].map(([, lines]) => `${job}: ${lines?.trim().split(/\n +/).join(", ")}`));
 
 test("nothing is published before the admission, the signature, the check of every file and the trials", () => {
   assert.deepEqual(fields("needs"), [
@@ -40,7 +42,12 @@ test("nothing is published before the admission, the signature, the check of eve
     "prune: publish",
   ]);
   assert.deepEqual(fields("if"), ["admit: needs.decide.outputs.publish == 'true'", "announce: needs.site.outputs.changed != ''"]);
-  assert.deepEqual(fields("environment"), ["sign-packages: packages", "sign-indexes: packages"]);
+  assert.deepEqual(fields("environment"), []);
+  assert.deepEqual(ENVIRONMENTS, [
+    "sign-packages: name: packages, deployment: false",
+    "sign-indexes: name: packages, deployment: false",
+    "publish: name: github-pages, url: ${{ steps.pages.outputs.page_url }}",
+  ]);
   assert.doesNotMatch(PUBLISH, /pull_request|continue-on-error/);
   const guards = ["repository/compare.ts admitted tree\n", "check-repositories.sh public/playdqmj1.asc tree 38\n", "assemble.sh pages tree site\n", "upload-pages-artifact@"];
   const places = guards.map((guard) => JOBS.get("assemble")?.indexOf(guard) ?? -1);
